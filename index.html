@@ -1,0 +1,2365 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calcio Tactica — شبیه‌ساز تاکتیکی فوتبال ایتالیا</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f2e8;
+      --card: #fffdf8;
+      --card-2: #f1eadb;
+      --navy: #0b2545;
+      --navy-2: #133c6e;
+      --gold: #c9a227;
+      --gold-soft: #f5ecd0;
+      --green: #008c45;
+      --pitch: #1e6b34;
+      --pitch-dark: #17572a;
+      --red: #cd212a;
+      --text: #1c2430;
+      --muted: #647082;
+      --border: #dfd6c3;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(11, 37, 69, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Vazirmatn', Tahoma, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 48px; }
+
+    /* Italian Tricolor Top Bar */
+    .tricolor { display: flex; height: 5px; width: 100%; position: sticky; top: 0; z-index: 60; }
+    .tricolor span:nth-child(1) { flex: 1; background: var(--green); }
+    .tricolor span:nth-child(2) { flex: 1; background: #ffffff; }
+    .tricolor span:nth-child(3) { flex: 1; background: var(--red); }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, #102f57 100%);
+      color: #fff; padding: 14px 18px; position: sticky; top: 5px; z-index: 50;
+      box-shadow: 0 6px 20px rgba(11,37,69,0.22);
+    }
+    .hdr-inner { max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-crest {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--gold), #e8c75a);
+      color: var(--navy); display: grid; place-items: center; font-weight: 900; font-size: 18px;
+      box-shadow: 0 3px 10px rgba(201,162,39,0.4);
+    }
+    .brand h1 { font-size: 18px; font-weight: 900; letter-spacing: 0.3px; }
+    .brand small { display: block; font-size: 11px; color: #cbd6e6; font-weight: 500; }
+
+    .user-area { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-badge {
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .pill-gold { background: rgba(201,162,39,0.2); border-color: var(--gold); color: #ffe38a; }
+    .pill-green { background: rgba(0,140,69,0.22); border-color: #36c275; color: #b7f5d2; }
+
+    /* Nav Tabs */
+    .nav-wrap { background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 73px; z-index: 40; }
+    .nav-inner { max-width: 1180px; margin: 0 auto; display: flex; gap: 6px; padding: 10px 14px; overflow-x: auto; scrollbar-width: none; }
+    .nav-inner::-webkit-scrollbar { display: none; }
+    .nav-btn {
+      border: 1px solid var(--border); background: transparent; color: var(--navy);
+      padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer;
+      white-space: nowrap; transition: .18s; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .nav-btn:hover { background: var(--card-2); }
+    .nav-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); box-shadow: 0 4px 12px rgba(11,37,69,0.22); }
+    .notif-dot { background: var(--red); color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 99px; font-weight: 800; }
+
+    /* Layout */
+    main { max-width: 1180px; margin: 18px auto 0; padding: 0 14px; }
+    .section { display: none; }
+    .section.active { display: block; animation: fadeIn .2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-size: 16px; font-weight: 800; color: var(--navy); margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .sub-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 7px; display: block; }
+
+    /* Buttons */
+    .btn {
+      border: none; border-radius: 12px; padding: 9px 15px; font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: .16s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-primary:hover { background: var(--navy-2); }
+    .btn-gold { background: linear-gradient(135deg, var(--gold), #dfb83b); color: var(--navy); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--navy); }
+    .btn-outline:hover { background: var(--card-2); }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
+    .btn-lg { padding: 13px 24px; font-size: 15px; border-radius: 14px; width: 100%; }
+
+    /* Chips / Options */
+    .chip-group { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      padding: 7px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; transition: .15s; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .chip:hover { border-color: var(--navy); }
+    .chip.selected { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .chip.disabled { opacity: 0.42; pointer-events: none; }
+    .team-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,0.18); }
+
+    /* Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 820px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    /* Squad List */
+    .squad-list { display: flex; flex-direction: column; gap: 6px; }
+    .player-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 12px; border: 1px solid var(--border); border-radius: 12px; background: #fff;
+      cursor: pointer; transition: .15s;
+    }
+    .player-row:hover { border-color: var(--navy); background: #fcfaf4; }
+    .player-row.swap-active { border: 2px solid var(--gold); background: var(--gold-soft); }
+    .ovr-badge {
+      min-width: 34px; text-align: center; font-weight: 900; font-size: 13px;
+      padding: 3px 7px; border-radius: 8px; background: var(--navy); color: #fff;
+    }
+    .pos-tag { font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--navy); }
+
+    /* Inputs */
+    input, textarea, select {
+      width: 100%; border: 1px solid var(--border); border-radius: 11px;
+      padding: 9px 12px; font-size: 13px; background: #fff; color: var(--text); outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(11,37,69,0.08); }
+
+    /* Tactics sub-tabs */
+    .tac-group { border: 1px solid var(--border); border-radius: 13px; padding: 12px; background: #fcfaf5; margin-bottom: 10px; }
+    .tac-row { margin-bottom: 10px; }
+    .tac-row:last-child { margin-bottom: 0; }
+
+    /* LIVE MATCH CENTER */
+    .scoreboard {
+      background: linear-gradient(135deg, #091d36 0%, #143661 100%);
+      color: #fff; border-radius: 18px; padding: 16px; margin-bottom: 14px;
+      box-shadow: 0 10px 28px rgba(9,29,54,0.28);
+    }
+    .sb-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #b9c9de; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
+    .sb-main { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; text-align: center; }
+    .sb-team { font-size: 16px; font-weight: 900; }
+    .sb-score { font-size: 32px; font-weight: 900; letter-spacing: 3px; color: #ffe38a; background: rgba(0,0,0,0.28); padding: 6px 18px; border-radius: 14px; }
+    .sb-min { font-size: 13px; font-weight: 800; color: #7ef2a6; margin-top: 4px; }
+
+    /* Momentum Bar */
+    .momentum-wrap { margin-top: 12px; }
+    .momentum-bar { height: 8px; border-radius: 99px; background: rgba(255,255,255,0.18); overflow: hidden; display: flex; }
+    .momentum-home { height: 100%; transition: width .4s ease; background: #38bdf8; }
+    .momentum-away { height: 100%; transition: width .4s ease; background: #f87171; }
+
+    /* Graphical Timeline 0-90 */
+    .timeline-bar {
+      position: relative; height: 28px; margin-top: 12px; background: rgba(255,255,255,0.08);
+      border-radius: 99px; padding: 0 10px; display: flex; align-items: center;
+    }
+    .timeline-track { width: 100%; height: 4px; background: rgba(255,255,255,0.2); border-radius: 4px; position: relative; }
+    .timeline-fill { height: 100%; background: var(--gold); border-radius: 4px; transition: width .3s linear; width: 0%; }
+    .timeline-pin {
+      position: absolute; top: 50%; transform: translate(-50%, -50%); font-size: 13px;
+      cursor: default; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.6));
+    }
+
+    /* 2D Live Pitch SVG */
+    .pitch-box {
+      background: linear-gradient(180deg, #165227 0%, #1d6b34 100%);
+      border: 3px solid #0e3819; border-radius: 16px; overflow: hidden; position: relative; margin-bottom: 12px;
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.35);
+    }
+    .pitch-toolbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      padding: 8px 12px; background: rgba(0,0,0,0.28); color: #e8f5e9; font-size: 12px; font-weight: 700;
+    }
+    svg#live-pitch { width: 100%; height: auto; display: block; }
+    .pitch-player { transition: transform .55s cubic-bezier(.22,.61,.36,1); }
+    .pitch-ball { transition: transform .42s cubic-bezier(.22,.61,.36,1); }
+
+    /* Live Ticker & Commentary */
+    .live-ticker {
+      background: var(--gold-soft); border: 1px solid var(--gold); color: var(--navy);
+      padding: 9px 13px; border-radius: 12px; font-size: 13px; font-weight: 800; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .events-feed { max-height: 330px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding-left: 4px; }
+    .ev-item {
+      padding: 9px 12px; border-radius: 11px; border: 1px solid var(--border); background: #fff;
+      font-size: 12.5px; display: flex; gap: 9px; align-items: flex-start;
+    }
+    .ev-item.goal { background: #ecfdf3; border-color: #52c47d; font-weight: 800; }
+    .ev-item.card { background: #fffbeb; border-color: #f5c242; }
+    .ev-item.injury { background: #fef2f2; border-color: #ef4444; font-weight: 700; }
+    .ev-item.var { background: #eef2ff; border-color: #6366f1; font-weight: 700; }
+    .ev-item.tactic { background: #f8fafc; border-color: #cbd5e1; color: #334155; }
+    .ev-min { font-weight: 900; color: var(--navy); min-width: 30px; }
+
+    /* Stats Bars */
+    .stat-row { margin-bottom: 8px; }
+    .stat-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 3px; }
+    .stat-bar { height: 7px; border-radius: 99px; background: var(--card-2); overflow: hidden; display: flex; }
+    .stat-h { background: var(--navy); height: 100%; transition: width .3s; }
+    .stat-a { background: var(--red); height: 100%; transition: width .3s; }
+
+    /* Tables */
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 9px; text-align: center; border-bottom: 1px solid var(--border); }
+    th { background: var(--card-2); color: var(--navy); font-weight: 800; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(9,20,38,0.65); z-index: 100;
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--card); border-radius: 18px; max-width: 480px; width: 100%;
+      padding: 20px; box-shadow: 0 18px 50px rgba(0,0,0,0.35); max-height: 90vh; overflow-y: auto;
+    }
+
+    /* Chat Box */
+    .chat-box { height: 170px; overflow-y: auto; border: 1px solid var(--border); border-radius: 11px; padding: 10px; background: #faf8f3; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+    .chat-msg { font-size: 12.5px; padding: 6px 10px; border-radius: 10px; background: #fff; border: 1px solid var(--border); }
+    .chat-msg.me { background: #e8f1fb; border-color: #b7d2f2; align-self: flex-start; }
+
+    /* Bracket */
+    .bracket-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 680px) { .bracket-grid { grid-template-columns: 1fr; } }
+    .match-box { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: #fcfaf4; }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: var(--navy); color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; z-index: 200; box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      display: none;
+    }
+    .toast.show { display: block; animation: fadeIn .2s ease; }
+  </style>
+</head>
+<body>
+  <div class="tricolor"><span></span><span></span><span></span></div>
+
+  <header>
+    <div class="hdr-inner">
+      <div class="brand">
+        <div class="brand-crest">CT</div>
+        <div>
+          <h1>Calcio Tactica</h1>
+          <small>شبیه‌ساز تاکتیکی فوتبال • سبک مربیگری ایتالیا</small>
+        </div>
+      </div>
+      <div class="user-area">
+        <span id="conn-badge" class="pill-badge">در حال اتصال...</span>
+        <span id="hdr-user-pill" class="pill-badge pill-gold hidden">
+          <span id="hdr-name">مربی</span> • ELO <b id="hdr-elo">1000</b>
+        </span>
+        <button id="btn-auth-open" class="btn btn-gold btn-sm" onclick="openAuthModal()">ورود / ثبت‌نام</button>
+        <button id="btn-logout" class="btn btn-outline btn-sm hidden" style="color:#fff;border-color:rgba(255,255,255,0.35)" onclick="logoutUser()">خروج</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav-wrap">
+    <div class="nav-inner">
+      <button class="nav-btn active" data-tab="ai" onclick="switchTab('ai')">🤖 بازی با ربات</button>
+      <button class="nav-btn" data-tab="pvp" onclick="switchTab('pvp')">⚔️ بازی با پلیر</button>
+      <button class="nav-btn" data-tab="cup" onclick="switchTab('cup')">🏆 جام حذفی ۴ نفره</button>
+      <button class="nav-btn" data-tab="friends" onclick="switchTab('friends')">👥 دوستان <span id="friends-badge" class="notif-dot hidden">0</span></button>
+      <button class="nav-btn" data-tab="history" onclick="switchTab('history')">📊 تاریخچه و آمار</button>
+      <button class="nav-btn" data-tab="leaderboard" onclick="switchTab('leaderboard')">🥇 لیدربرد (ELO)</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- ===================== 1. AI MATCH SETUP ===================== -->
+    <section id="tab-ai" class="section active">
+      <div class="card">
+        <div class="card-title">
+          <span>🤖 تنظیمات بازی با ربات (تمرینی — بدون تغییر ELO)</span>
+          <span class="pill-badge" style="background:var(--gold-soft);color:var(--navy);border-color:var(--gold)">حالت آفلاین و سریع</span>
+        </div>
+        <div class="grid-2">
+          <div>
+            <span class="sub-label">سطح سختی هوش مصنوعی</span>
+            <div class="chip-group" id="ai-diff-group">
+              <button class="chip" data-val="easy" onclick="setAiDiff('easy')">ساده (مبتدی)</button>
+              <button class="chip selected" data-val="medium" onclick="setAiDiff('medium')">متوسط (تاکتیکی)</button>
+              <button class="chip" data-val="hard" onclick="setAiDiff('hard')">سخت (مربی ایتالیایی)</button>
+            </div>
+          </div>
+          <div>
+            <span class="sub-label">مدت زمان شبیه‌سازی بازی</span>
+            <div class="chip-group" id="ai-dur-group">
+              <button class="chip" data-val="15" onclick="setAiDur(15)">سریع (~۱۵ ثانیه)</button>
+              <button class="chip selected" data-val="32" onclick="setAiDur(32)">عادی (~۳۰ ثانیه)</button>
+              <button class="chip" data-val="55" onclick="setAiDur(55)">کامل (~۵۵ ثانیه)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⚽ انتخاب تیم تو و حریف</div>
+        <span class="sub-label">تیم تو:</span>
+        <div class="chip-group" id="my-team-list" style="margin-bottom:14px"></div>
+        <span class="sub-label">تیم حریف (ربات):</span>
+        <div class="chip-group" id="opp-team-list"></div>
+      </div>
+
+      <!-- Shared Squad & Tactics Container (moved dynamically when needed or always accessible) -->
+      <div id="shared-tactics-anchor"></div>
+
+      <div class="card">
+        <button class="btn btn-green btn-lg" onclick="startAiMatch()">⚽ شروع مسابقه با ربات</button>
+      </div>
+    </section>
+
+    <!-- ===================== 2. PVP (ONLINE + NO-VPN CHALLENGE) ===================== -->
+    <section id="tab-pvp" class="section">
+      <div class="card">
+        <div class="card-title">
+          <span>⚔️ بازی دونفره با دوستان (رتبه‌بندی ELO)</span>
+          <div class="chip-group">
+            <button id="pvp-sub-challenge" class="chip selected" onclick="switchPvpSub('challenge')">⚡ کد چالش (بدون فیلترشکن)</button>
+            <button id="pvp-sub-online" class="chip" onclick="switchPvpSub('online')">🌐 لابی زنده آنلاین (Firebase)</button>
+          </div>
+        </div>
+
+        <!-- Sub-mode A: Challenge Code (No VPN Needed!) -->
+        <div id="pvp-challenge-panel">
+          <p class="muted" style="margin-bottom:12px">
+            <b>بدون نیاز به فیلترشکن یا سرور خارجی!</b> تیم و تاکتیک خودت را پایین بچین، دکمه «ساخت کد چالش» را بزن و کد را در تلگرام/واتساپ برای دوستت بفرست. دوستت کد را اینجا وارد می‌کند و مسابقه دقیقاً با تاکتیک هر دو نفر اجرا می‌شود.
+          </p>
+          <div class="grid-2">
+            <div class="tac-group">
+              <div class="card-title" style="font-size:14px">۱. ساخت چالش و ارسال برای دوست</div>
+              <button class="btn btn-gold btn-sm" style="width:100%;margin-bottom:8px" onclick="generateChallengeCode()">📋 ساخت کد چالش از ترکیب و تاکتیک من</button>
+              <textarea id="my-challenge-out" rows="2" readonly placeholder="کد چالش اینجا ساخته می‌شود..."></textarea>
+              <button class="btn btn-outline btn-sm" style="margin-top:6px" onclick="copyText('my-challenge-out')">کپی کد چالش</button>
+            </div>
+            <div class="tac-group">
+              <div class="card-title" style="font-size:14px">۲. پذیرش چالش دوست و شروع مسابقه</div>
+              <textarea id="opp-challenge-in" rows="2" placeholder="کد چالش دوستت را اینجا Paste کن..."></textarea>
+              <button class="btn btn-green btn-sm" style="width:100%;margin-top:8px" onclick="startChallengeMatch()">⚔️ شروع بازی در برابر کد حریف</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-mode B: Online Firebase Lobby -->
+        <div id="pvp-online-panel" class="hidden">
+          <div id="online-lobby-controls">
+            <div class="grid-2">
+              <div class="tac-group">
+                <span class="sub-label">ساخت لابی زنده جدید</span>
+                <button class="btn btn-primary" style="width:100%" onclick="createOnlineLobby()">➕ ساخت لابی جدید</button>
+              </div>
+              <div class="tac-group">
+                <span class="sub-label">ورود با کد ۶ کاراکتری</span>
+                <div style="display:flex;gap:8px">
+                  <input id="join-lobby-code" placeholder="مثلاً AB12CD" style="text-transform:uppercase" />
+                  <button class="btn btn-green" onclick="joinOnlineLobby()">ورود</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="active-lobby-box" class="hidden tac-group" style="margin-top:12px">
+            <div class="card-title" style="font-size:14px">
+              <span>لابی فعال: <b id="lbl-lobby-code" style="color:var(--red);letter-spacing:2px"></b></span>
+              <div style="display:flex;gap:6px">
+                <button class="btn btn-outline btn-sm" onclick="copyRawText(document.getElementById('lbl-lobby-code').textContent)">کپی کد</button>
+                <button class="btn btn-red btn-sm" onclick="leaveOnlineLobby()">خروج از لابی</button>
+              </div>
+            </div>
+            <div class="grid-2" style="margin-bottom:10px">
+              <div class="player-row" style="cursor:default">
+                <span>میزبان: <b id="lob-host-name">—</b></span>
+                <span id="lob-host-status" class="pos-tag">در انتظار</span>
+              </div>
+              <div class="player-row" style="cursor:default">
+                <span>مهمان: <b id="lob-guest-name">در انتظار حریف...</b></span>
+                <span id="lob-guest-status" class="pos-tag">منتظر</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+              <button id="btn-ready-toggle" class="btn btn-green" onclick="toggleLobbyReady()">✓ آماده‌ام (ارسال مخفی تاکتیک)</button>
+              <button id="btn-add-opp-friend" class="btn btn-outline btn-sm hidden" onclick="addCurrentOpponentAsFriend()">➕ افزودن حریف به دوستان</button>
+            </div>
+            <!-- Lobby Chat -->
+            <div class="chat-box" id="lobby-chat-box"></div>
+            <div style="display:flex;gap:8px">
+              <input id="lobby-chat-input" placeholder="پیام به حریف..." onkeydown="if(event.key==='Enter') sendLobbyChat()" />
+              <button class="btn btn-primary btn-sm" onclick="sendLobbyChat()">ارسال</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⚽ انتخاب تیم تو برای مسابقه دونفره</div>
+        <div class="chip-group" id="pvp-team-list"></div>
+      </div>
+      <div id="pvp-tactics-anchor"></div>
+    </section>
+
+    <!-- ===================== 3. 4-PLAYER KNOCKOUT CUP ===================== -->
+    <section id="tab-cup" class="section">
+      <div class="card">
+        <div class="card-title">
+          <span>🏆 جام حذفی ۴ نفره (آنلاین با دوستان یا ربات)</span>
+          <span class="pill-badge" style="background:var(--gold-soft);color:var(--navy)">تعداد قهرمانی‌های تو: <b id="cup-wins-count">0</b></span>
+        </div>
+        <div class="grid-2" style="margin-bottom:12px">
+          <div class="tac-group">
+            <span class="sub-label">ساخت جام حذفی جدید (۴ تیم)</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-gold" onclick="createCup(false)">🏆 ساخت جام ۴ نفره (تک‌نفره با ربات)</button>
+              <button class="btn btn-primary" onclick="createCup(true)">🌐 ساخت جام ۴ نفره آنلاین (با کد دعوت)</button>
+            </div>
+          </div>
+          <div class="tac-group">
+            <span class="sub-label">ورود به جام آنلاین دوست با کد</span>
+            <div style="display:flex;gap:8px">
+              <input id="join-cup-code" placeholder="کد جام مثلاً CUP99" style="text-transform:uppercase" />
+              <button class="btn btn-green" onclick="joinOnlineCup()">ورود به جام</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="cup-active-area" class="hidden">
+          <div class="card-title" style="font-size:14px">
+            <span id="cup-header-info">جام فعال</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button id="btn-cup-invite-friend" class="btn btn-outline btn-sm hidden" onclick="inviteFriendToCupPrompt()">📨 دعوت از دوستان</button>
+              <button id="btn-cup-fill-ai" class="btn btn-outline btn-sm hidden" onclick="fillCupWithAi()">🤖 پر کردن جای خالی با ربات</button>
+              <button class="btn btn-red btn-sm" onclick="resetCup()">لغو جام</button>
+            </div>
+          </div>
+          <div class="bracket-grid" id="cup-bracket"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 4. FRIENDS & INVITES ===================== -->
+    <section id="tab-friends" class="section">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">👥 لیست دوستان من</div>
+          <div style="display:flex;gap:8px;margin-bottom:12px">
+            <input id="add-friend-input" placeholder="نام نمایشی یا کد مربی دوست..." />
+            <button class="btn btn-primary btn-sm" onclick="addFriendManual()">➕ افزودن</button>
+          </div>
+          <div id="friends-list" class="squad-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">📨 دعوت‌نامه‌های دریافتی (بازی / جام)</div>
+          <div id="invites-list" class="squad-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 5. HISTORY & PERFORMANCE TABLE ===================== -->
+    <section id="tab-history" class="section">
+      <div class="card">
+        <div class="card-title">
+          <span>📊 جدول عملکرد کلی مربی</span>
+          <button class="btn btn-outline btn-sm" onclick="clearHistory()">پاکسازی تاریخچه محلی</button>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>بازی</th><th>برد</th><th>مساوی</th><th>باخت</th><th>گل زده</th><th>گل خورده</th><th>تفاضل</th><th>کلین‌شیت</th><th>درصد برد</th>
+              </tr>
+            </thead>
+            <tbody id="perf-summary-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">📜 تاریخچه مسابقات اخیر</div>
+        <div id="match-history-list" class="squad-list"></div>
+      </div>
+    </section>
+
+    <!-- ===================== 6. LEADERBOARD ===================== -->
+    <section id="tab-leaderboard" class="section">
+      <div class="card">
+        <div class="card-title">
+          <span>🥇 جدول برترین مربیان (فقط بر اساس بازی‌های لایو PvP)</span>
+          <button class="btn btn-outline btn-sm" onclick="loadLeaderboard()">🔄 بروزرسانی</button>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>رتبه</th><th>نام مربی</th><th>ELO</th><th>برد PvP</th><th>باخت PvP</th><th>جام‌ها</th></tr>
+            </thead>
+            <tbody id="leaderboard-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== SHARED SQUAD & TACTICS PANEL ===================== -->
+    <div id="tactics-master-box">
+      <div class="card">
+        <div class="card-title">
+          <span>📋 چیدمان و ترکیب اصلی (<span id="squad-team-name">FC Barcelona</span>)</span>
+          <span class="muted">برای تعویض، روی یک بازیکن و سپس بازیکن دوم کلیک کن</span>
+        </div>
+        <div class="chip-group" id="formation-group" style="margin-bottom:14px"></div>
+        <div class="grid-2">
+          <div>
+            <span class="sub-label">ترکیب اصلی (۱۱ نفر) — میانگین: <b id="avg-ovr-lbl">85</b></span>
+            <div class="squad-list" id="starting-xi-list"></div>
+          </div>
+          <div>
+            <span class="sub-label">نیمکت ذخیره‌ها (۷ نفر)</span>
+            <div class="squad-list" id="bench-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🧠 اتاق تاکتیک پیشرفته</div>
+        <div class="tac-row">
+          <span class="sub-label">سبک آماده (پریست سریع):</span>
+          <div class="chip-group" id="preset-group">
+            <button class="chip" onclick="applyPreset('balanced')">متعادل</button>
+            <button class="chip" onclick="applyPreset('catenaccio')">کاتیناچو (ایتالیایی)</button>
+            <button class="chip" onclick="applyPreset('possession')">مالکیت‌محور</button>
+            <button class="chip" onclick="applyPreset('gegenpress')">پرس شدید</button>
+            <button class="chip" onclick="applyPreset('counter')">ضدحمله مرگبار</button>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:12px">
+          <div class="tac-group">
+            <div class="tac-row"><span class="sub-label">ذهنیت تیم</span><div class="chip-group" data-tac="mentality"></div></div>
+            <div class="tac-row"><span class="sub-label">شدت پرس</span><div class="chip-group" data-tac="pressing"></div></div>
+            <div class="tac-row"><span class="sub-label">ارتفاع خط دفاع</span><div class="chip-group" data-tac="defLine"></div></div>
+            <div class="tac-row"><span class="sub-label">شدت تکل‌زنی (کنترل کارت)</span><div class="chip-group" data-tac="tackling"></div></div>
+            <div class="tac-row"><span class="sub-label">مارکینگ</span><div class="chip-group" data-tac="marking"></div></div>
+          </div>
+          <div class="tac-group">
+            <div class="tac-row"><span class="sub-label">ریتم بازی</span><div class="chip-group" data-tac="tempo"></div></div>
+            <div class="tac-row"><span class="sub-label">عرض بازی</span><div class="chip-group" data-tac="width"></div></div>
+            <div class="tac-row"><span class="sub-label">محور حمله</span><div class="chip-group" data-tac="focus"></div></div>
+            <div class="tac-row"><span class="sub-label">نوع پاس</span><div class="chip-group" data-tac="passing"></div></div>
+            <div class="tac-row"><span class="sub-label">وظیفه فول‌بک‌ها</span><div class="chip-group" data-tac="fullbacks"></div></div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="tac-group"><span class="sub-label">سبک دروازه‌بان</span><div class="chip-group" data-tac="gkStyle"></div></div>
+          <div class="tac-group"><span class="sub-label">ضربات ایستگاهی و کرنر</span><div class="chip-group" data-tac="setPieces"></div></div>
+          <div class="tac-group">
+            <span class="sub-label">دستورات ویژه</span>
+            <div class="chip-group">
+              <button class="chip" id="tog-offside" onclick="toggleTacBool('offsideTrap')">تله آفساید: خاموش</button>
+              <button class="chip" id="tog-counterpress" onclick="toggleTacBool('counterPress')">پرس پس از لو دادن: روشن</button>
+              <button class="chip" id="tog-timewaste" onclick="toggleTacBool('timeWaste')">اتلاف وقت: روشن</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tac-group" style="margin-top:8px">
+          <span class="sub-label">دستور توصیفی هوشمند به تیم (حداکثر ۱۵۰ کاراکتر — موتور بازی آن را تحلیل و اجرا می‌کند):</span>
+          <textarea id="tac-desc-input" maxlength="150" rows="2" oninput="onDescInput()" placeholder="مثلاً: پرس بالا، تغذیه مهاجم نوک، بازی از کناره‌ها و سرعت یامال، دقت در ضربات ایستگاهی، خطا نکن"></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;flex-wrap:wrap;gap:6px">
+            <span id="tac-detected" class="muted">دستورهای شناخته‌شده توسط موتور: هیچ</span>
+            <span id="tac-char-count" class="muted">0/150</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== LIVE MATCH VIEW ===================== -->
+    <section id="live-match-view" class="hidden">
+      <div class="scoreboard">
+        <div class="sb-top">
+          <span id="sb-mode-badge">⚽ مسابقه زنده</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button id="btn-sound-tog" class="btn btn-outline btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.3)" onclick="toggleSound()">🔊 صدا: روشن</button>
+            <button class="btn btn-outline btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.3)" onclick="exitMatchView()">بازگشت به منو</button>
+          </div>
+        </div>
+        <div class="sb-main">
+          <div>
+            <div class="sb-team" id="sb-home-name">FC Barcelona</div>
+            <div class="muted" style="color:#cbd6e6" id="sb-home-form">4-2-3-1</div>
+          </div>
+          <div>
+            <div class="sb-score"><span id="sb-home-goals">0</span> - <span id="sb-away-goals">0</span></div>
+            <div class="sb-min" id="sb-minute">0'</div>
+          </div>
+          <div>
+            <div class="sb-team" id="sb-away-name">AC Milan</div>
+            <div class="muted" style="color:#cbd6e6" id="sb-away-form">4-3-3</div>
+          </div>
+        </div>
+        <div class="momentum-wrap">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:#cbd6e6;margin-bottom:3px">
+            <span>فشار لحظه‌ای میزبان</span><span>فشار لحظه‌ای مهمان</span>
+          </div>
+          <div class="momentum-bar">
+            <div id="mom-home" class="momentum-home" style="width:50%"></div>
+            <div id="mom-away" class="momentum-away" style="width:50%"></div>
+          </div>
+        </div>
+        <div class="timeline-bar">
+          <div class="timeline-track">
+            <div id="timeline-fill" class="timeline-fill"></div>
+            <div id="timeline-pins"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2D Live Pitch with 22 Players -->
+      <div class="pitch-box">
+        <div class="pitch-toolbar">
+          <span>🏟️ رادار زنده ۲۲ نفره</span>
+          <div style="display:flex;gap:6px;align-items:center">
+            <button id="btn-names-mode" class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#fff" onclick="togglePitchNames()">نام‌ها: فقط فعال</button>
+            <span id="pitch-zone-lbl">میانه میدان</span>
+          </div>
+        </div>
+        <svg id="live-pitch" viewBox="0 0 600 350" xmlns="http://www.w3.org/2000/svg">
+          <!-- Stripes -->
+          <rect x="0" y="0" width="600" height="350" fill="#1b6330"/>
+          <rect x="60" y="0" width="60" height="350" fill="#1f6e36"/>
+          <rect x="180" y="0" width="60" height="350" fill="#1f6e36"/>
+          <rect x="300" y="0" width="60" height="350" fill="#1f6e36"/>
+          <rect x="420" y="0" width="60" height="350" fill="#1f6e36"/>
+          <rect x="540" y="0" width="60" height="350" fill="#1f6e36"/>
+          <!-- Lines -->
+          <rect x="18" y="18" width="564" height="314" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+          <line x1="300" y1="18" x2="300" y2="332" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+          <circle cx="300" cy="175" r="46" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+          <circle cx="300" cy="175" r="3" fill="#fff"/>
+          <!-- Penalty Boxes -->
+          <rect x="18" y="88" width="82" height="174" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+          <rect x="18" y="132" width="28" height="86" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+          <rect x="500" y="88" width="82" height="174" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+          <rect x="554" y="132" width="28" height="86" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2"/>
+          <!-- Goals -->
+          <rect x="8" y="148" width="10" height="54" fill="rgba(255,255,255,0.22)" stroke="#fff" stroke-width="1.5"/>
+          <rect x="582" y="148" width="10" height="54" fill="rgba(255,255,255,0.22)" stroke="#fff" stroke-width="1.5"/>
+          <!-- Dynamic Layers -->
+          <g id="pitch-trajectories"></g>
+          <g id="pitch-players-layer"></g>
+          <g id="pitch-ball-layer" class="pitch-ball" transform="translate(300,175)">
+            <circle r="6.5" fill="#ffffff" stroke="#111" stroke-width="1.6"/>
+            <circle r="2.2" fill="#111"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="live-ticker" id="live-ticker">📢 منتظر سوت شروع داور...</div>
+
+      <!-- Controls Bar -->
+      <div class="card" style="padding:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <div class="chip-group">
+            <button class="btn btn-outline btn-sm" id="btn-pause-match" onclick="togglePauseMatch()">⏸ توقف</button>
+            <button class="chip selected" data-spd="1" onclick="setMatchSpeed(1)">1x</button>
+            <button class="chip" data-spd="2" onclick="setMatchSpeed(2)">2x</button>
+            <button class="chip" data-spd="4" onclick="setMatchSpeed(4)">4x</button>
+            <button class="btn btn-gold btn-sm" onclick="finishMatchInstant()">⏩ پایان سریع</button>
+          </div>
+          <div class="chip-group">
+            <span class="muted">ذهنیت زنده:</span>
+            <button class="chip" id="live-ment-def" onclick="setLiveMentality('defensive')">دفاعی</button>
+            <button class="chip selected" id="live-ment-bal" onclick="setLiveMentality('balanced')">متعادل</button>
+            <button class="chip" id="live-ment-att" onclick="setLiveMentality('attacking')">هجومی</button>
+            <button class="btn btn-primary btn-sm" onclick="openSubModal(false)">🔄 تعویض (<span id="subs-left">5</span>)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Commentary Feed -->
+        <div class="card">
+          <div class="card-title" style="font-size:14px">
+            <span>🎙️ گزارش دقیقه‌به‌دقیقه</span>
+            <div class="chip-group">
+              <button class="chip selected" data-flt="all" onclick="setEventFilter('all')">همه</button>
+              <button class="chip" data-flt="key" onclick="setEventFilter('key')">مهم</button>
+              <button class="chip" data-flt="tactic" onclick="setEventFilter('tactic')">تاکتیکی</button>
+            </div>
+          </div>
+          <div class="events-feed" id="events-feed"></div>
+        </div>
+
+        <!-- Live Stats & Post-Match Actions -->
+        <div class="card">
+          <div class="card-title" style="font-size:14px">📈 آمار زنده مسابقه</div>
+          <div id="live-stats-box"></div>
+          <div id="post-match-actions" class="hidden" style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px">
+            <div class="card-title" style="font-size:14px">🏁 پایان بازی — اشتراک‌گذاری</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-gold btn-sm" onclick="downloadResultCardPNG()">🖼️ دانلود کارت نتیجه (PNG)</button>
+              <button class="btn btn-outline btn-sm" onclick="copyMatchSummaryText()">📋 کپی گزارش کامل بازی</button>
+              <button class="btn btn-green btn-sm" onclick="rematchCurrent()">🔁 بازی مجدد</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== AUTH MODAL ===================== -->
+  <div id="auth-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="card-title">
+        <span>👤 حساب مربیگری Calcio Tactica</span>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('auth-modal')">✕</button>
+      </div>
+      <div class="chip-group" style="margin-bottom:12px">
+        <button id="auth-tab-login" class="chip selected" onclick="setAuthMode('login')">ورود</button>
+        <button id="auth-tab-reg" class="chip" onclick="setAuthMode('register')">ثبت‌نام جدید</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <input id="auth-name" class="hidden" placeholder="نام نمایشی مربی (مثلاً کیان)" />
+        <input id="auth-email" type="email" placeholder="ایمیل" />
+        <input id="auth-pass" type="password" placeholder="رمز عبور (حداقل ۶ کاراکتر)" />
+        <button class="btn btn-primary" onclick="submitAuth()">تأیید</button>
+        <button class="btn btn-outline" onclick="continueAsLocalGuest()">ادامه به عنوان مهمان (بدون نیاز به فیلترشکن)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SUBSTITUTION & 10-SEC INJURY MODAL ===================== -->
+  <div id="sub-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="card-title">
+        <span id="sub-modal-title">🔄 انجام تعویض زنده</span>
+        <span id="injury-timer-badge" class="pill-badge hidden" style="background:var(--red);color:#fff">⏱ ۱۰ ثانیه</span>
+      </div>
+      <p id="sub-modal-desc" class="muted" style="margin-bottom:10px">بازیکن خروجی از زمین و بازیکن ورودی از نیمکت را انتخاب کن:</p>
+      <div class="grid-2">
+        <div>
+          <span class="sub-label">خروج از زمین:</span>
+          <div id="sub-out-list" class="squad-list" style="max-height:240px;overflow-y:auto"></div>
+        </div>
+        <div>
+          <span class="sub-label">ورود از نیمکت (انرژی ۱۰۰٪):</span>
+          <div id="sub-in-list" class="squad-list" style="max-height:240px;overflow-y:auto"></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:14px">
+        <button class="btn btn-green" style="flex:1" onclick="confirmLiveSub()">✓ انجام تعویض</button>
+        <button class="btn btn-outline" onclick="closeSubModal()">بستن و ادامه بازی</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="share-canvas" width="900" height="520" class="hidden"></canvas>
+  <div id="toast" class="toast"></div>
+
+  <script type="module">
+    // =========================================================================
+    // 1. FIREBASE CONFIG (پیش‌تنظیم‌شده برای پروژه calcio-tactica)
+    // =========================================================================
+    const MANUAL_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBeIP0qgaABu9sKHsIRz2xzNlcISO44ji0",
+      authDomain: "calcio-tactica.firebaseapp.com",
+      projectId: "calcio-tactica",
+      storageBucket: "calcio-tactica.firebasestorage.app",
+      messagingSenderId: "222718166514",
+      appId: "1:222718166514:web:583296d5ae3f4cebfd576b",
+      measurementId: "G-Q3T00EJHKK"
+    };
+
+    let fb = null, auth = null, db = null, fbMods = null;
+    let isOnlineReady = false;
+
+    async function initFirebaseSafe() {
+      const badge = document.getElementById('conn-badge');
+      try {
+        const [appM, authM, fsM] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
+        ]);
+        fbMods = { ...appM, ...authM, ...fsM };
+        fb = appM.initializeApp(MANUAL_FIREBASE_CONFIG);
+        auth = authM.getAuth(fb);
+        db = fsM.getFirestore(fb);
+        isOnlineReady = true;
+        badge.textContent = '🌐 آنلاین (Firebase)';
+        badge.classList.add('pill-green');
+
+        authM.onAuthStateChanged(auth, async (u) => {
+          if (u) {
+            await syncProfileFromCloud(u);
+          }
+          updateHeaderUI();
+        });
+      } catch (err) {
+        isOnlineReady = false;
+        badge.textContent = '⚡ حالت محلی (بدون فیلترشکن)';
+        console.warn('Firebase unavailable, running in local mode:', err);
+      }
+    }
+
+    // =========================================================================
+    // 2. UPDATED & BALANCED TEAMS DATABASE (11 Top Clubs)
+    // =========================================================================
+    const TEAMS = {
+      barca: {
+        id: 'barca', name: 'FC Barcelona', color: '#004d98', accent: '#a50044',
+        xi: [
+          { n: 'Joan García', p: 'GK', r: 83 },
+          { n: 'Koundé', p: 'DF', r: 86 }, { n: 'Cubarsí', p: 'DF', r: 84 }, { n: 'Araújo', p: 'DF', r: 84 }, { n: 'Balde', p: 'DF', r: 83 },
+          { n: 'Pedri', p: 'MF', r: 88 }, { n: 'De Jong', p: 'MF', r: 86 }, { n: 'Olmo', p: 'MF', r: 85 },
+          { n: 'Yamal', p: 'FW', r: 89 }, { n: 'Lewandowski', p: 'FW', r: 87 }, { n: 'Raphinha', p: 'FW', r: 87 }
+        ],
+        bench: [
+          { n: 'Szczęsny', p: 'GK', r: 81 }, { n: 'Eric García', p: 'DF', r: 79 }, { n: 'Christensen', p: 'DF', r: 81 },
+          { n: 'Gavi', p: 'MF', r: 84 }, { n: 'Fermín', p: 'MF', r: 81 }, { n: 'Ferran Torres', p: 'FW', r: 82 }, { n: 'Rashford', p: 'FW', r: 83 }
+        ]
+      },
+      madrid: {
+        id: 'madrid', name: 'Real Madrid', color: '#e2e8f0', accent: '#1e3a8a',
+        xi: [
+          { n: 'Courtois', p: 'GK', r: 89 },
+          { n: 'Trent', p: 'DF', r: 86 }, { n: 'Militão', p: 'DF', r: 85 }, { n: 'Rüdiger', p: 'DF', r: 86 }, { n: 'Mendy', p: 'DF', r: 83 },
+          { n: 'Valverde', p: 'MF', r: 88 }, { n: 'Tchouaméni', p: 'MF', r: 85 }, { n: 'Bellingham', p: 'MF', r: 89 },
+          { n: 'Rodrygo', p: 'FW', r: 86 }, { n: 'Mbappé', p: 'FW', r: 90 }, { n: 'Vinícius Jr', p: 'FW', r: 89 }
+        ],
+        bench: [
+          { n: 'Lunin', p: 'GK', r: 81 }, { n: 'Alaba', p: 'DF', r: 82 }, { n: 'Carvajal', p: 'DF', r: 84 },
+          { n: 'Camavinga', p: 'MF', r: 84 }, { n: 'Arda Güler', p: 'MF', r: 82 }, { n: 'Brahim', p: 'FW', r: 83 }, { n: 'Endrick', p: 'FW', r: 80 }
+        ]
+      },
+      milan: {
+        id: 'milan', name: 'AC Milan', color: '#c8102e', accent: '#111111',
+        xi: [
+          { n: 'Maignan', p: 'GK', r: 87 },
+          { n: 'Emerson', p: 'DF', r: 80 }, { n: 'Tomori', p: 'DF', r: 83 }, { n: 'Pavlović', p: 'DF', r: 81 }, { n: 'Estupiñán', p: 'DF', r: 82 },
+          { n: 'Modrić', p: 'MF', r: 85 }, { n: 'Rabiot', p: 'MF', r: 84 }, { n: 'Fofana', p: 'MF', r: 83 },
+          { n: 'Pulisic', p: 'FW', r: 85 }, { n: 'Nkunku', p: 'FW', r: 84 }, { n: 'Leão', p: 'FW', r: 86 }
+        ],
+        bench: [
+          { n: 'Sportiello', p: 'GK', r: 78 }, { n: 'Thiaw', p: 'DF', r: 80 }, { n: 'Gabbia', p: 'DF', r: 79 },
+          { n: 'Ricci', p: 'MF', r: 81 }, { n: 'Loftus-Cheek', p: 'MF', r: 81 }, { n: 'Saelemaekers', p: 'FW', r: 80 }, { n: 'Giménez', p: 'FW', r: 82 }
+        ]
+      },
+      inter: {
+        id: 'inter', name: 'Inter', color: '#0068a8', accent: '#000000',
+        xi: [
+          { n: 'Sommer', p: 'GK', r: 86 },
+          { n: 'Pavard', p: 'DF', r: 84 }, { n: 'Acerbi', p: 'DF', r: 83 }, { n: 'Bastoni', p: 'DF', r: 87 }, { n: 'Dimarco', p: 'DF', r: 86 },
+          { n: 'Barella', p: 'MF', r: 87 }, { n: 'Çalhanoğlu', p: 'MF', r: 86 }, { n: 'Mkhitaryan', p: 'MF', r: 83 },
+          { n: 'Dumfries', p: 'FW', r: 84 }, { n: 'Lautaro', p: 'FW', r: 89 }, { n: 'Thuram', p: 'FW', r: 86 }
+        ],
+        bench: [
+          { n: 'Martínez', p: 'GK', r: 79 }, { n: 'De Vrij', p: 'DF', r: 82 }, { n: 'Bisseck', p: 'DF', r: 81 },
+          { n: 'Frattesi', p: 'MF', r: 83 }, { n: 'Zieliński', p: 'MF', r: 82 }, { n: 'Taremi', p: 'FW', r: 81 }, { n: 'Carlos Augusto', p: 'DF', r: 81 }
+        ]
+      },
+      juve: {
+        id: 'juve', name: 'Juventus', color: '#222222', accent: '#ffffff',
+        xi: [
+          { n: 'Di Gregorio', p: 'GK', r: 83 },
+          { n: 'Cambiaso', p: 'DF', r: 83 }, { n: 'Bremer', p: 'DF', r: 86 }, { n: 'Kalulu', p: 'DF', r: 82 }, { n: 'Cabal', p: 'DF', r: 79 },
+          { n: 'Locatelli', p: 'MF', r: 83 }, { n: 'Thuram K.', p: 'MF', r: 83 }, { n: 'Koopmeiners', p: 'MF', r: 84 },
+          { n: 'Conceição', p: 'FW', r: 83 }, { n: 'Vlahović', p: 'FW', r: 85 }, { n: 'Yıldız', p: 'FW', r: 84 }
+        ],
+        bench: [
+          { n: 'Perin', p: 'GK', r: 80 }, { n: 'Gatti', p: 'DF', r: 81 }, { n: 'Danilo', p: 'DF', r: 80 },
+          { n: 'McKennie', p: 'MF', r: 81 }, { n: 'Douglas Luiz', p: 'MF', r: 82 }, { n: 'Nico González', p: 'FW', r: 82 }, { n: 'Weah', p: 'FW', r: 79 }
+        ]
+      },
+      napoli: {
+        id: 'napoli', name: 'Napoli', color: '#009fe3', accent: '#003c71',
+        xi: [
+          { n: 'Meret', p: 'GK', r: 83 },
+          { n: 'Di Lorenzo', p: 'DF', r: 84 }, { n: 'Rrahmani', p: 'DF', r: 82 }, { n: 'Buongiorno', p: 'DF', r: 84 }, { n: 'Olivera', p: 'DF', r: 81 },
+          { n: 'Lobotka', p: 'MF', r: 84 }, { n: 'Anguissa', p: 'MF', r: 83 }, { n: 'McTominay', p: 'MF', r: 84 },
+          { n: 'Politano', p: 'FW', r: 82 }, { n: 'Lukaku', p: 'FW', r: 85 }, { n: 'Neres', p: 'FW', r: 83 }
+        ],
+        bench: [
+          { n: 'Caprile', p: 'GK', r: 78 }, { n: 'Spinazzola', p: 'DF', r: 80 }, { n: 'Juan Jesus', p: 'DF', r: 78 },
+          { n: 'Gilmour', p: 'MF', r: 80 }, { n: 'De Bruyne', p: 'MF', r: 87 }, { n: 'Raspadori', p: 'FW', r: 81 }, { n: 'Simeone', p: 'FW', r: 79 }
+        ]
+      },
+      city: {
+        id: 'city', name: 'Manchester City', color: '#6cabdd', accent: '#1c2c5b',
+        xi: [
+          { n: 'Ederson', p: 'GK', r: 87 },
+          { n: 'Lewis', p: 'DF', r: 81 }, { n: 'Rúben Dias', p: 'DF', r: 88 }, { n: 'Gvardiol', p: 'DF', r: 85 }, { n: 'Aké', p: 'DF', r: 84 },
+          { n: 'Rodri', p: 'MF', r: 90 }, { n: 'Bernardo', p: 'MF', r: 87 }, { n: 'Foden', p: 'MF', r: 88 },
+          { n: 'Savinho', p: 'FW', r: 83 }, { n: 'Haaland', p: 'FW', r: 90 }, { n: 'Marmoush', p: 'FW', r: 85 }
+        ],
+        bench: [
+          { n: 'Ortega', p: 'GK', r: 82 }, { n: 'Stones', p: 'DF', r: 84 }, { n: 'Akanji', p: 'DF', r: 84 },
+          { n: 'Kovačić', p: 'MF', r: 83 }, { n: 'Gündoğan', p: 'MF', r: 83 }, { n: 'Doku', p: 'FW', r: 83 }, { n: 'Grealish', p: 'FW', r: 82 }
+        ]
+      },
+      liverpool: {
+        id: 'liverpool', name: 'Liverpool', color: '#c8102e', accent: '#00b2a9',
+        xi: [
+          { n: 'Alisson', p: 'GK', r: 89 },
+          { n: 'Bradley', p: 'DF', r: 81 }, { n: 'Konaté', p: 'DF', r: 85 }, { n: 'Van Dijk', p: 'DF', r: 89 }, { n: 'Robertson', p: 'DF', r: 84 },
+          { n: 'Gravenberch', p: 'MF', r: 85 }, { n: 'Mac Allister', p: 'MF', r: 86 }, { n: 'Szoboszlai', p: 'MF', r: 84 },
+          { n: 'Salah', p: 'FW', r: 89 }, { n: 'Gakpo', p: 'FW', r: 85 }, { n: 'Luis Díaz', p: 'FW', r: 86 }
+        ],
+        bench: [
+          { n: 'Kelleher', p: 'GK', r: 81 }, { n: 'Gomez', p: 'DF', r: 80 }, { n: 'Tsimikas', p: 'DF', r: 80 },
+          { n: 'Curtis Jones', p: 'MF', r: 81 }, { n: 'Endo', p: 'MF', r: 80 }, { n: 'Jota', p: 'FW', r: 84 }, { n: 'Núñez', p: 'FW', r: 83 }
+        ]
+      },
+      arsenal: {
+        id: 'arsenal', name: 'Arsenal', color: '#ef0107', accent: '#063672',
+        xi: [
+          { n: 'Raya', p: 'GK', r: 85 },
+          { n: 'Timber', p: 'DF', r: 83 }, { n: 'Saliba', p: 'DF', r: 88 }, { n: 'Gabriel', p: 'DF', r: 87 }, { n: 'Calafiori', p: 'DF', r: 82 },
+          { n: 'Rice', p: 'MF', r: 87 }, { n: 'Ødegaard', p: 'MF', r: 88 }, { n: 'Merino', p: 'MF', r: 83 },
+          { n: 'Saka', p: 'FW', r: 88 }, { n: 'Havertz', p: 'FW', r: 84 }, { n: 'Martinelli', p: 'FW', r: 84 }
+        ],
+        bench: [
+          { n: 'Neto', p: 'GK', r: 80 }, { n: 'Ben White', p: 'DF', r: 84 }, { n: 'Kiwior', p: 'DF', r: 79 },
+          { n: 'Partey', p: 'MF', r: 83 }, { n: 'Nwaneri', p: 'MF', r: 80 }, { n: 'Trossard', p: 'FW', r: 83 }, { n: 'Gabriel Jesus', p: 'FW', r: 82 }
+        ]
+      },
+      bayern: {
+        id: 'bayern', name: 'Bayern München', color: '#dc052d', accent: '#0066b2',
+        xi: [
+          { n: 'Neuer', p: 'GK', r: 85 },
+          { n: 'Laimer', p: 'DF', r: 82 }, { n: 'Upamecano', p: 'DF', r: 84 }, { n: 'Kim Min-jae', p: 'DF', r: 84 }, { n: 'Davies', p: 'DF', r: 85 },
+          { n: 'Kimmich', p: 'MF', r: 87 }, { n: 'Pavlović', p: 'MF', r: 82 }, { n: 'Musiala', p: 'MF', r: 88 },
+          { n: 'Olise', p: 'FW', r: 86 }, { n: 'Kane', p: 'FW', r: 90 }, { n: 'Sané', p: 'FW', r: 84 }
+        ],
+        bench: [
+          { n: 'Urbig', p: 'GK', r: 79 }, { n: 'Ito', p: 'DF', r: 81 }, { n: 'Guerreiro', p: 'DF', r: 82 },
+          { n: 'Goretzka', p: 'MF', r: 83 }, { n: 'Palhinha', p: 'MF', r: 83 }, { n: 'Gnabry', p: 'FW', r: 83 }, { n: 'Coman', p: 'FW', r: 83 }
+        ]
+      },
+      psg: {
+        id: 'psg', name: 'Paris Saint-Germain', color: '#004170', accent: '#da291c',
+        xi: [
+          { n: 'Donnarumma', p: 'GK', r: 88 },
+          { n: 'Hakimi', p: 'DF', r: 87 }, { n: 'Marquinhos', p: 'DF', r: 86 }, { n: 'Pacho', p: 'DF', r: 83 }, { n: 'Nuno Mendes', p: 'DF', r: 85 },
+          { n: 'Vitinha', p: 'MF', r: 87 }, { n: 'João Neves', p: 'MF', r: 85 }, { n: 'Fabián Ruiz', p: 'MF', r: 84 },
+          { n: 'Dembélé', p: 'FW', r: 88 }, { n: 'Barcola', p: 'FW', r: 85 }, { n: 'Kvaratskhelia', p: 'FW', r: 87 }
+        ],
+        bench: [
+          { n: 'Safonov', p: 'GK', r: 80 }, { n: 'Beraldo', p: 'DF', r: 80 }, { n: 'Hernández', p: 'DF', r: 83 },
+          { n: 'Zaïre-Emery', p: 'MF', r: 83 }, { n: 'Lee Kang-in', p: 'MF', r: 82 }, { n: 'Doué', p: 'FW', r: 83 }, { n: 'Gonçalo Ramos', p: 'FW', r: 82 }
+        ]
+      }
+    };
+
+    const FORMATIONS = ['4-3-3', '4-2-3-1', '3-5-2', '4-4-2', '4-1-4-1', '3-4-3', '5-3-2'];
+
+    // Coordinates for Home team (attacking left->right on 600x350 pitch). Away mirrors x = 600 - x.
+    const FORM_COORDS = {
+      '4-3-3':   [[46,175],[128,55],[120,135],[120,215],[128,295],[212,92],[198,175],[212,258],[285,68],[298,175],[285,282]],
+      '4-2-3-1': [[46,175],[128,55],[120,135],[120,215],[128,295],[192,130],[192,220],[256,175],[268,68],[304,175],[268,282]],
+      '3-5-2':   [[46,175],[124,85],[118,175],[124,265],[204,48],[198,125],[192,175],[198,225],[204,302],[292,128],[292,222]],
+      '4-4-2':   [[46,175],[128,55],[120,135],[120,215],[128,295],[210,55],[204,138],[204,212],[210,295],[294,132],[294,218]],
+      '4-1-4-1': [[46,175],[126,55],[118,135],[118,215],[126,295],[176,175],[234,60],[228,136],[228,214],[234,290],[302,175]],
+      '3-4-3':   [[46,175],[124,85],[118,175],[124,265],[206,58],[202,140],[202,210],[206,292],[288,72],[302,175],[288,278]],
+      '5-3-2':   [[46,175],[132,45],[118,110],[114,175],[118,240],[132,305],[206,100],[198,175],[206,250],[292,130],[292,220]]
+    };
+
+    const TAC_OPTIONS = {
+      mentality: [{v:'defensive',l:'دفاعی'},{v:'balanced',l:'متعادل'},{v:'attacking',l:'هجومی'}],
+      pressing:  [{v:'low',l:'کم'},{v:'medium',l:'متوسط'},{v:'high',l:'بالا'}],
+      defLine:   [{v:'deep',l:'عقب'},{v:'medium',l:'متوسط'},{v:'high',l:'بالا'}],
+      tackling:  [{v:'soft',l:'ملایم'},{v:'normal',l:'عادی'},{v:'hard',l:'خشن'}],
+      marking:   [{v:'zonal',l:'زونال'},{v:'mixed',l:'ترکیبی'},{v:'man',l:'نفربه‌نفر'}],
+      tempo:     [{v:'slow',l:'آهسته'},{v:'normal',l:'عادی'},{v:'fast',l:'سریع'}],
+      width:     [{v:'narrow',l:'جمع'},{v:'normal',l:'عادی'},{v:'wide',l:'پهن'}],
+      focus:     [{v:'middle',l:'وسط'},{v:'mixed',l:'ترکیبی'},{v:'wings',l:'کناره‌ها'}],
+      passing:   [{v:'short',l:'کوتاه'},{v:'mixed',l:'ترکیبی'},{v:'long',l:'بلند'}],
+      fullbacks: [{v:'stay',l:'ثابت در دفاع'},{v:'balanced',l:'متعادل'},{v:'overlap',l:'نفوذ هجومی'}],
+      gkStyle:   [{v:'normal',l:'عادی'},{v:'sweeper',l:'سوئیپر کیپر'}],
+      setPieces: [{v:'direct',l:'ارسال مستقیم'},{v:'short',l:'کرنر کوتاه'},{v:'balanced',l:'متعادل'}]
+    };
+
+    // =========================================================================
+    // 3. APP STATE & LOCAL PROFILE
+    // =========================================================================
+    const STORE_KEY = 'calcio_tactica_profile_v3';
+    let profile = loadLocalProfile();
+
+    function loadLocalProfile() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch(e){}
+      return {
+        uid: 'local_' + Math.random().toString(36).slice(2,8),
+        displayName: 'مربی مهمان',
+        isGuest: true,
+        elo: 1000,
+        pvpWins: 0, pvpLosses: 0, pvpDraws: 0,
+        cupsWon: 0,
+        friends: [],
+        invites: [],
+        history: []
+      };
+    }
+    function saveLocalProfile() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(profile)); } catch(e){}
+      if (isOnlineReady && auth?.currentUser && !profile.isGuest) {
+        fbMods.setDoc(fbMods.doc(db, 'users', auth.currentUser.uid), {
+          displayName: profile.displayName, elo: profile.elo,
+          pvpWins: profile.pvpWins, pvpLosses: profile.pvpLosses,
+          cupsWon: profile.cupsWon, friends: profile.friends
+        }, { merge: true }).catch(()=>{});
+      }
+    }
+
+    let state = {
+      activeTab: 'ai',
+      myTeamId: 'barca',
+      oppTeamId: 'milan',
+      aiDiff: 'medium',
+      aiDur: 32,
+      formation: '4-2-3-1',
+      squad: { xi: [], bench: [] },
+      swapSelected: null,
+      tactics: {
+        mentality: 'balanced', pressing: 'medium', defLine: 'medium', tackling: 'normal',
+        marking: 'zonal', tempo: 'normal', width: 'normal', focus: 'mixed', passing: 'short',
+        fullbacks: 'balanced', gkStyle: 'normal', setPieces: 'balanced',
+        offsideTrap: false, counterPress: true, timeWaste: true, desc: ''
+      },
+      soundOn: true,
+      pitchNamesMode: 'active', // 'active' | 'all'
+      eventFilter: 'all',
+      authMode: 'login'
+    };
+
+    // =========================================================================
+    // 4. UI INITIALIZATION & RENDERERS
+    // =========================================================================
+    function cloneSquad(teamId) {
+      const t = TEAMS[teamId];
+      return {
+        xi: t.xi.map(p => ({ ...p, stamina: 100, yc: 0, injured: false })),
+        bench: t.bench.map(p => ({ ...p, stamina: 100, yc: 0, injured: false }))
+      };
+    }
+
+    function initApp() {
+      state.squad = cloneSquad(state.myTeamId);
+      mountTacticsBox('shared-tactics-anchor');
+      renderTeamSelectors();
+      renderFormations();
+      renderSquad();
+      renderTacticChips();
+      updateHeaderUI();
+      renderHistory();
+      renderFriends();
+      loadLeaderboard();
+      initFirebaseSafe();
+    }
+
+    function mountTacticsBox(anchorId) {
+      const box = document.getElementById('tactics-master-box');
+      const anchor = document.getElementById(anchorId);
+      if (box && anchor) anchor.appendChild(box);
+    }
+
+    window.switchTab = (tab) => {
+      state.activeTab = tab;
+      document.getElementById('live-match-view').classList.add('hidden');
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.getElementById('tab-' + tab).classList.add('active');
+      if (tab === 'ai') mountTacticsBox('shared-tactics-anchor');
+      if (tab === 'pvp') mountTacticsBox('pvp-tactics-anchor');
+      if (tab === 'history') renderHistory();
+      if (tab === 'friends') renderFriends();
+      if (tab === 'leaderboard') loadLeaderboard();
+    };
+
+    function renderTeamSelectors() {
+      const myEl = document.getElementById('my-team-list');
+      const oppEl = document.getElementById('opp-team-list');
+      const pvpEl = document.getElementById('pvp-team-list');
+      myEl.innerHTML = ''; oppEl.innerHTML = ''; pvpEl.innerHTML = '';
+
+      Object.values(TEAMS).forEach(t => {
+        const makeBtn = (isSel, isDis, onClick) => {
+          const b = document.createElement('button');
+          b.className = 'chip' + (isSel ? ' selected' : '') + (isDis ? ' disabled' : '');
+          b.innerHTML = `<span class="team-dot" style="background:${t.color}"></span>${t.name}`;
+          b.onclick = onClick;
+          return b;
+        };
+        myEl.appendChild(makeBtn(t.id === state.myTeamId, false, () => selectMyTeam(t.id)));
+        oppEl.appendChild(makeBtn(t.id === state.oppTeamId, t.id === state.myTeamId, () => { state.oppTeamId = t.id; renderTeamSelectors(); }));
+        pvpEl.appendChild(makeBtn(t.id === state.myTeamId, false, () => selectMyTeam(t.id)));
+      });
+    }
+
+    function selectMyTeam(id) {
+      state.myTeamId = id;
+      if (state.oppTeamId === id) {
+        state.oppTeamId = Object.keys(TEAMS).find(k => k !== id);
+      }
+      state.squad = cloneSquad(id);
+      state.swapSelected = null;
+      renderTeamSelectors();
+      renderSquad();
+    }
+
+    function renderFormations() {
+      const g = document.getElementById('formation-group');
+      g.innerHTML = '';
+      FORMATIONS.forEach(f => {
+        const b = document.createElement('button');
+        b.className = 'chip' + (state.formation === f ? ' selected' : '');
+        b.textContent = f;
+        b.onclick = () => { state.formation = f; renderFormations(); };
+        g.appendChild(b);
+      });
+    }
+
+    function renderSquad() {
+      document.getElementById('squad-team-name').textContent = TEAMS[state.myTeamId].name;
+      const avg = Math.round(state.squad.xi.reduce((s,p)=>s+p.r,0) / 11);
+      document.getElementById('avg-ovr-lbl').textContent = avg;
+
+      const drawList = (elId, arr, listType) => {
+        const el = document.getElementById(elId);
+        el.innerHTML = '';
+        arr.forEach((p, idx) => {
+          const isSel = state.swapSelected && state.swapSelected.list === listType && state.swapSelected.idx === idx;
+          const row = document.createElement('div');
+          row.className = 'player-row' + (isSel ? ' swap-active' : '');
+          row.innerHTML = `<div style="display:flex;align-items:center;gap:8px"><span class="ovr-badge">${p.r}</span><b>${p.n}</b></div><span class="pos-tag">${p.p}</span>`;
+          row.onclick = () => handleSwapClick(listType, idx);
+          el.appendChild(row);
+        });
+      };
+      drawList('starting-xi-list', state.squad.xi, 'xi');
+      drawList('bench-list', state.squad.bench, 'bench');
+    }
+
+    function handleSwapClick(list, idx) {
+      if (!state.swapSelected) {
+        state.swapSelected = { list, idx };
+        renderSquad();
+        return;
+      }
+      const a = state.swapSelected;
+      if (a.list === list && a.idx === idx) { state.swapSelected = null; renderSquad(); return; }
+      const temp = state.squad[a.list][a.idx];
+      state.squad[a.list][a.idx] = state.squad[list][idx];
+      state.squad[list][idx] = temp;
+      state.swapSelected = null;
+      renderSquad();
+      showToast('جابجایی بازیکن انجام شد ✓');
+    }
+
+    function renderTacticChips() {
+      document.querySelectorAll('[data-tac]').forEach(container => {
+        const key = container.dataset.tac;
+        container.innerHTML = '';
+        TAC_OPTIONS[key].forEach(opt => {
+          const b = document.createElement('button');
+          b.className = 'chip' + (state.tactics[key] === opt.v ? ' selected' : '');
+          b.textContent = opt.l;
+          b.onclick = () => { state.tactics[key] = opt.v; renderTacticChips(); };
+          container.appendChild(b);
+        });
+      });
+      const setTog = (id, label, val) => {
+        const el = document.getElementById(id);
+        el.textContent = `${label}: ${val ? 'روشن' : 'خاموش'}`;
+        el.classList.toggle('selected', val);
+      };
+      setTog('tog-offside', 'تله آفساید', state.tactics.offsideTrap);
+      setTog('tog-counterpress', 'پرس پس از لو دادن', state.tactics.counterPress);
+      setTog('tog-timewaste', 'اتلاف وقت', state.tactics.timeWaste);
+    }
+
+    window.toggleTacBool = (k) => { state.tactics[k] = !state.tactics[k]; renderTacticChips(); };
+
+    window.applyPreset = (p) => {
+      const presets = {
+        balanced:   { mentality:'balanced', pressing:'medium', defLine:'medium', tackling:'normal', marking:'zonal', tempo:'normal', width:'normal', focus:'mixed', passing:'mixed', fullbacks:'balanced', gkStyle:'normal', offsideTrap:false, counterPress:true, timeWaste:true },
+        catenaccio: { mentality:'defensive', pressing:'low', defLine:'deep', tackling:'hard', marking:'man', tempo:'slow', width:'narrow', focus:'middle', passing:'long', fullbacks:'stay', gkStyle:'normal', offsideTrap:false, counterPress:false, timeWaste:true },
+        possession: { mentality:'balanced', pressing:'medium', defLine:'high', tackling:'soft', marking:'zonal', tempo:'normal', width:'wide', focus:'mixed', passing:'short', fullbacks:'overlap', gkStyle:'sweeper', offsideTrap:true, counterPress:true, timeWaste:true },
+        gegenpress: { mentality:'attacking', pressing:'high', defLine:'high', tackling:'hard', marking:'zonal', tempo:'fast', width:'wide', focus:'wings', passing:'short', fullbacks:'overlap', gkStyle:'sweeper', offsideTrap:true, counterPress:true, timeWaste:false },
+        counter:    { mentality:'defensive', pressing:'medium', defLine:'deep', tackling:'normal', marking:'zonal', tempo:'fast', width:'wide', focus:'wings', passing:'long', fullbacks:'stay', gkStyle:'normal', offsideTrap:false, counterPress:false, timeWaste:true }
+      };
+      Object.assign(state.tactics, presets[p]);
+      renderTacticChips();
+      showToast('سبک تاکتیکی اعمال شد ✓');
+    };
+
+    window.setAiDiff = (d) => {
+      state.aiDiff = d;
+      document.querySelectorAll('#ai-diff-group .chip').forEach(c => c.classList.toggle('selected', c.dataset.val === d));
+    };
+    window.setAiDur = (s) => {
+      state.aiDur = s;
+      document.querySelectorAll('#ai-dur-group .chip').forEach(c => c.classList.toggle('selected', Number(c.dataset.val) === s));
+    };
+
+    // Smart Persian Tactical Instruction Analyzer
+    function parseTacticalDesc(text) {
+      const t = (text || '').trim();
+      const mods = { att: 0, def: 0, mid: 0, cardRisk: 0, setPiece: 0, stBoost: 0, wingBoost: 0, tags: [] };
+      if (!t) return mods;
+      const rules = [
+        { rx: /پرس|فشار|بستن فضا/, fn: () => { mods.mid += 2.2; mods.def += 1.2; mods.cardRisk += 0.12; mods.tags.push('پرس شدید'); } },
+        { rx: /کناره|وینگر|یامال|رافینیا|لیائو|وینیسیوس|ارسال/, fn: () => { mods.wingBoost += 2.5; mods.att += 1.6; mods.tags.push('حمله از کناره‌ها'); } },
+        { rx: /مهاجم|نوک|محوطه|تمام‌کنند|لواندوفسکی|امباپه|هالند|گلزنی/, fn: () => { mods.stBoost += 2.8; mods.att += 1.8; mods.tags.push('تغذیه مهاجم نوک'); } },
+        { rx: /ایستگاهی|کرنر|کاشته|سر زدن/, fn: () => { mods.setPiece += 2.8; mods.tags.push('تخصص ضربات ایستگاهی'); } },
+        { rx: /مالکیت|پاس کوتاه|تیکی|حفظ توپ/, fn: () => { mods.mid += 2.6; mods.tags.push('کنترل مالکیت'); } },
+        { rx: /ضدحمله|سرعت|پشت دفاع/, fn: () => { mods.att += 2.0; mods.def += 1.0; mods.tags.push('ضدحمله سریع'); } },
+        { rx: /دفاع|بسته|کلین|کاتیناچو|اتوبوس|عقب/, fn: () => { mods.def += 3.0; mods.att -= 0.8; mods.tags.push('دفاع مستحکم'); } },
+        { rx: /خطا نکن|ملایم|کارت نگیر|آرام/, fn: () => { mods.cardRisk -= 0.25; mods.tags.push('کاهش خطا و کارت'); } },
+        { rx: /شوت از راه دور|شوتزن/, fn: () => { mods.att += 1.5; mods.tags.push('شوت از راه دور'); } }
+      ];
+      rules.forEach(r => { if (r.rx.test(t)) r.fn(); });
+      return mods;
+    }
+
+    window.onDescInput = () => {
+      const val = document.getElementById('tac-desc-input').value;
+      state.tactics.desc = val;
+      document.getElementById('tac-char-count').textContent = `${val.length}/150`;
+      const parsed = parseTacticalDesc(val);
+      document.getElementById('tac-detected').textContent = parsed.tags.length
+        ? 'دستورهای شناخته‌شده: ' + parsed.tags.join(' • ')
+        : 'دستورهای شناخته‌شده توسط موتور: هیچ';
+    };
+
+    // =========================================================================
+    // 5. WEB AUDIO API STADIUM SOUNDS
+    // =========================================================================
+    let audioCtx = null;
+    function playTone(type) {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        if (type === 'whistle') {
+          osc.type = 'sine'; osc.frequency.setValueAtTime(2700, now);
+          osc.frequency.exponentialRampToValueAtTime(2450, now + 0.22);
+          gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now); osc.stop(now + 0.26);
+        } else if (type === 'goal') {
+          osc.type = 'triangle'; osc.frequency.setValueAtTime(523, now);
+          osc.frequency.setValueAtTime(659, now + 0.12);
+          osc.frequency.setValueAtTime(784, now + 0.24);
+          gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+          osc.start(now); osc.stop(now + 0.56);
+        } else if (type === 'warn') {
+          osc.type = 'sawtooth'; osc.frequency.setValueAtTime(340, now);
+          gain.gain.setValueAtTime(0.07, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.start(now); osc.stop(now + 0.21);
+        }
+      } catch(e){}
+    }
+    window.toggleSound = () => {
+      state.soundOn = !state.soundOn;
+      document.getElementById('btn-sound-tog').textContent = state.soundOn ? '🔊 صدا: روشن' : '🔇 صدا: خاموش';
+    };
+
+    // =========================================================================
+    // 6. SIMULATION ENGINE + 22-PLAYER LIVE PITCH
+    // =========================================================================
+    let match = null;
+    let matchTimer = null;
+    let injuryCountdown = null;
+    let subSelection = { outIdx: null, inIdx: null, forcedInjuryIdx: null };
+
+    // Deterministic Seeded PRNG (so Challenge Code matches are fair & reproducible)
+    function mulberry32(a) {
+      return function() {
+        let t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ t >>> 15, t | 1);
+        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+
+    function buildAiOpponentTactics(diff) {
+      if (diff === 'easy') {
+        return { mentality:'balanced', pressing:'low', defLine:'medium', tackling:'normal', marking:'zonal', tempo:'normal', width:'normal', focus:'mixed', passing:'mixed', fullbacks:'stay', gkStyle:'normal', setPieces:'balanced', offsideTrap:false, counterPress:false, timeWaste:false, desc:'' };
+      }
+      if (diff === 'hard') {
+        return { mentality:'attacking', pressing:'high', defLine:'high', tackling:'normal', marking:'zonal', tempo:'fast', width:'wide', focus:'mixed', passing:'short', fullbacks:'overlap', gkStyle:'sweeper', offsideTrap:true, counterPress:true, timeWaste:true, desc:'پرس بالا و مالکیت و تغذیه مهاجم' };
+      }
+      return { mentality:'balanced', pressing:'medium', defLine:'medium', tackling:'normal', marking:'zonal', tempo:'normal', width:'normal', focus:'mixed', passing:'short', fullbacks:'balanced', gkStyle:'normal', setPieces:'balanced', offsideTrap:false, counterPress:true, timeWaste:true, desc:'' };
+    }
+
+    function calcTeamPower(side, oppSide) {
+      const xi = side.squad.xi;
+      const avgR = xi.reduce((s, p) => s + p.r * (0.72 + 0.28 * (p.stamina / 100)), 0) / 11;
+      const gkR = (xi[0]?.r || 82) * (0.85 + 0.15 * (xi[0]?.stamina || 100) / 100);
+      const t = side.tactics;
+      const d = parseTacticalDesc(t.desc);
+
+      let att = avgR + d.att;
+      let def = avgR + d.def;
+      let mid = avgR + d.mid;
+
+      if (t.mentality === 'attacking') { att += 3.5; def -= 2.2; }
+      if (t.mentality === 'defensive') { def += 3.6; att -= 2.0; }
+      if (t.pressing === 'high') { mid += 2.2; def += 1.0; }
+      if (t.pressing === 'low') { def += 1.2; mid -= 1.0; }
+      if (t.defLine === 'high') { mid += 1.8; if (t.offsideTrap) def += 1.4; else def -= 1.2; }
+      if (t.defLine === 'deep') { def += 2.0; }
+      if (t.tempo === 'fast') att += 1.5;
+      if (t.passing === 'short') mid += 1.6;
+      if (t.fullbacks === 'overlap') { att += 1.5; def -= 1.1; }
+      if (t.fullbacks === 'stay') { def += 1.4; }
+      if (t.gkStyle === 'sweeper' && t.defLine === 'high') def += 1.6;
+      if (t.counterPress) mid += 1.5;
+
+      // AI Difficulty scaling
+      if (side.aiDiff === 'easy') { att -= 4.5; def -= 4.5; mid -= 4.0; }
+      if (side.aiDiff === 'hard') { att += 3.2; def += 3.2; mid += 3.0; }
+
+      return { att, def, mid, gk: gkR, descMods: d };
+    }
+
+    function launchMatch(cfg) {
+      clearInterval(matchTimer);
+      clearInterval(injuryCountdown);
+
+      const rng = cfg.seed ? mulberry32(cfg.seed) : Math.random;
+      match = {
+        mode: cfg.mode, // 'ai' | 'challenge' | 'online' | 'cup'
+        isLivePvP: cfg.isLivePvP || false,
+        cupMatchIdx: cfg.cupMatchIdx ?? null,
+        oppName: cfg.oppName || 'ربات',
+        oppElo: cfg.oppElo || 1000,
+        rng,
+        min: 0,
+        addedTime: 2 + Math.floor(rng() * 4),
+        paused: false,
+        finished: false,
+        speed: 1,
+        baseStepMs: Math.max(120, Math.round((cfg.durationSec || 32) * 1000 / 93)),
+        home: {
+          id: cfg.homeTeamId,
+          name: TEAMS[cfg.homeTeamId].name,
+          color: TEAMS[cfg.homeTeamId].color,
+          accent: TEAMS[cfg.homeTeamId].accent,
+          formation: cfg.homeFormation,
+          squad: JSON.parse(JSON.stringify(cfg.homeSquad)),
+          tactics: JSON.parse(JSON.stringify(cfg.homeTactics)),
+          goals: 0, shots: 0, onTarget: 0, possTicks: 0, corners: 0, yc: 0, subsUsed: 0,
+          aiDiff: null
+        },
+        away: {
+          id: cfg.awayTeamId,
+          name: TEAMS[cfg.awayTeamId].name,
+          color: TEAMS[cfg.awayTeamId].color,
+          accent: TEAMS[cfg.awayTeamId].accent,
+          formation: cfg.awayFormation,
+          squad: JSON.parse(JSON.stringify(cfg.awaySquad)),
+          tactics: JSON.parse(JSON.stringify(cfg.awayTactics)),
+          goals: 0, shots: 0, onTarget: 0, possTicks: 0, corners: 0, yc: 0, subsUsed: 0,
+          aiDiff: cfg.awayAiDiff || null
+        },
+        ball: { x: 300, y: 175, zone: 0 }, // zone -2..+2
+        activePlayer: null, // { side:'home'|'away', idx }
+        events: [],
+        momentum: 50
+      };
+
+      // Switch to live view
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById('live-match-view').classList.remove('hidden');
+      document.getElementById('post-match-actions').classList.add('hidden');
+      document.getElementById('timeline-pins').innerHTML = '';
+      document.getElementById('pitch-trajectories').innerHTML = '';
+      document.getElementById('events-feed').innerHTML = '';
+
+      document.getElementById('sb-mode-badge').textContent =
+        cfg.mode === 'ai' ? `🤖 بازی با ربات (${cfg.awayAiDiff === 'hard' ? 'سخت' : cfg.awayAiDiff === 'easy' ? 'ساده' : 'متوسط'})` :
+        cfg.mode === 'challenge' ? '⚡ مسابقه کد چالش (PvP بدون فیلترشکن)' :
+        cfg.mode === 'cup' ? '🏆 مسابقه جام حذفی ۴ نفره' : '🌐 مسابقه آنلاین زنده (ELO)';
+
+      document.getElementById('sb-home-name').textContent = match.home.name;
+      document.getElementById('sb-away-name').textContent = match.away.name;
+      document.getElementById('sb-home-form').textContent = match.home.formation;
+      document.getElementById('sb-away-form').textContent = match.away.formation;
+      document.getElementById('subs-left').textContent = '5';
+      updateLiveMentalityUI();
+
+      addEvent(0, 'whistle', 'تأیید داور و سوت شروع مسابقه! توپ به گردش درآمد.', 'key');
+      playTone('whistle');
+      updateScoreboardUI();
+      renderLivePitch();
+      startMatchLoop();
+    }
+
+    function startMatchLoop() {
+      clearInterval(matchTimer);
+      matchTimer = setInterval(() => {
+        if (!match || match.paused || match.finished) return;
+        stepMinute();
+      }, Math.max(40, Math.round(match.baseStepMs / match.speed)));
+    }
+
+    function stepMinute() {
+      match.min++;
+      const r = match.rng;
+      const hp = calcTeamPower(match.home, match.away);
+      const ap = calcTeamPower(match.away, match.home);
+
+      // Stamina drain
+      const drainSide = (s) => {
+        const rate = s.tactics.pressing === 'high' ? 0.48 : s.tactics.pressing === 'medium' ? 0.34 : 0.22;
+        s.squad.xi.forEach((p, i) => { if (i > 0) p.stamina = Math.max(25, p.stamina - rate * (0.85 + r()*0.3)); });
+      };
+      drainSide(match.home); drainSide(match.away);
+
+      // Possession & Momentum
+      const homeMidShare = 1 / (1 + Math.exp((ap.mid - hp.mid) / 6.5));
+      const homeHasBall = r() < homeMidShare;
+      if (homeHasBall) match.home.possTicks++; else match.away.possTicks++;
+      match.momentum = Math.round(match.momentum * 0.72 + (homeHasBall ? 76 : 24) * 0.28);
+
+      // Move ball zone
+      match.ball.zone = homeHasBall ? (r() < 0.65 ? 1 : 2) : (r() < 0.65 ? -1 : -2);
+      match.ball.x = 300 + match.ball.zone * 105 + (r() * 40 - 20);
+      match.ball.y = 65 + r() * 220;
+
+      // Halftime
+      if (match.min === 45) {
+        addEvent(45, 'tactic', `پایان نیمه اول: ${match.home.name} ${match.home.goals} – ${match.away.goals} ${match.away.name} | شوت‌ها: ${match.home.shots} به ${match.away.shots}`, 'key');
+        playTone('whistle');
+      }
+
+      // AI smart tactical adjustment at min 65
+      if (match.min === 65 && match.away.aiDiff && match.away.aiDiff !== 'easy') {
+        if (match.away.goals < match.home.goals) {
+          match.away.tactics.mentality = 'attacking';
+          match.away.formation = '3-4-3';
+          document.getElementById('sb-away-form').textContent = '3-4-3';
+          addEvent(65, 'tactic', `${match.away.name} برای جبران نتیجه سیستم را به 3-4-3 هجومی تغییر داد!`, 'tactic');
+        }
+        // AI auto-sub
+        if (match.away.subsUsed < 3 && match.away.squad.bench.length > 2) {
+          const outI = 5 + Math.floor(r() * 5);
+          const inI = 3 + Math.floor(r() * 4);
+          const outP = match.away.squad.xi[outI];
+          const inP = match.away.squad.bench[inI];
+          if (outP && inP) {
+            match.away.squad.xi[outI] = inP;
+            match.away.squad.bench[inI] = outP;
+            match.away.subsUsed++;
+            addEvent(match.min, 'tactic', `تعویض (${match.away.name}): ${inP.n} به جای ${outP.n}`, 'tactic');
+          }
+        }
+      }
+
+      // Event generation (~24% chance per minute)
+      const evRoll = r();
+      if (evRoll < 0.23) {
+        resolveAttack(homeHasBall ? 'home' : 'away', hp, ap);
+      } else if (evRoll < 0.258) {
+        // Yellow card
+        const sideKey = r() < 0.5 ? 'home' : 'away';
+        const s = match[sideKey];
+        const cardFactor = (s.tactics.tackling === 'hard' ? 1.5 : s.tactics.tackling === 'soft' ? 0.55 : 1) + (s.tactics.pressing === 'high' ? 0.35 : 0);
+        if (r() < 0.45 * cardFactor) {
+          const idx = 1 + Math.floor(r() * 10);
+          const pl = s.squad.xi[idx];
+          pl.yc++;
+          s.yc++;
+          match.activePlayer = { side: sideKey, idx };
+          addEvent(match.min, 'card', `🟨 کارت زرد برای ${pl.n} (${s.name}) به دلیل خطای تاکتیکی`, 'key');
+          addTimelinePin(match.min, '🟨');
+          playTone('warn');
+        }
+      } else if (evRoll < 0.265 && match.min > 18 && match.min < 82 && !match.injuryTriggered) {
+        // Injury event -> 10-second substitution timer!
+        match.injuryTriggered = true;
+        const idx = 2 + Math.floor(r() * 8);
+        const pl = match.home.squad.xi[idx];
+        pl.injured = true;
+        match.activePlayer = { side: 'home', idx };
+        addEvent(match.min, 'injury', `🚑 مصدومیت ${pl.n} (${match.home.name})! ۱۰ ثانیه فرصت برای تعویض اجباری.`, 'key');
+        addTimelinePin(match.min, '🚑');
+        playTone('warn');
+        if (match.home.subsUsed < 5) triggerInjurySubModal(idx);
+      }
+
+      if (match.min === 90) {
+        addEvent(90, 'tactic', `⏱ ${match.addedTime} دقیقه وقت اضافه توسط داور چهارم اعلام شد.`, 'tactic');
+      }
+
+      updateScoreboardUI();
+      renderLivePitch();
+
+      if (match.min >= 90 + match.addedTime) {
+        finishMatch();
+      }
+    }
+
+    function resolveAttack(attKey, hp, ap) {
+      const r = match.rng;
+      const att = match[attKey];
+      const defKey = attKey === 'home' ? 'away' : 'home';
+      const def = match[defKey];
+      const attP = attKey === 'home' ? hp : ap;
+      const defP = attKey === 'home' ? ap : hp;
+
+      // Pick shooter (biased toward forwards & tactical desc)
+      const shooterIdx = r() < (0.62 + (attP.descMods.stBoost > 0 ? 0.12 : 0))
+        ? (8 + Math.floor(r() * 3))
+        : (5 + Math.floor(r() * 3));
+      const assisterIdx = (shooterIdx === 9 ? (r()<0.5?8:10) : 5 + Math.floor(r()*3));
+      const shooter = att.squad.xi[shooterIdx] || att.squad.xi[9];
+      const assister = att.squad.xi[assisterIdx] || att.squad.xi[5];
+
+      match.activePlayer = { side: attKey, idx: shooterIdx };
+      att.shots++;
+
+      const goalX = attKey === 'home' ? 584 : 16;
+      const goalY = 160 + r() * 30;
+      const pCoords = getPlayerPitchXY(attKey, shooterIdx);
+      const aCoords = getPlayerPitchXY(attKey, assisterIdx);
+      drawTrajectory(aCoords.x, aCoords.y, pCoords.x, pCoords.y, goalX, goalY);
+      match.ball.x = pCoords.x; match.ball.y = pCoords.y;
+
+      const quality = (attP.att - defP.def) * 0.018 + (shooter.r - defP.gk) * 0.01 + 0.17;
+      const outcome = r();
+
+      // VAR Penalty chance
+      if (outcome < 0.045) {
+        const penGoal = r() < 0.78;
+        att.onTarget++;
+        if (penGoal) {
+          att.goals++;
+          addEvent(match.min, 'var', `📺 بررسی VAR: پنالتی به سود ${att.name}! ⚽ گل از نقطه پنالتی توسط ${shooter.n}!`, 'key');
+          addTimelinePin(match.min, '⚽');
+          playTone('goal');
+        } else {
+          addEvent(match.min, 'var', `📺 پنالتی برای ${att.name} اما ${def.squad.xi[0].n} ضربه ${shooter.n} را مهار کرد!`, 'key');
+        }
+        return;
+      }
+
+      if (outcome < Math.max(0.08, Math.min(0.36, quality))) {
+        att.onTarget++;
+        att.goals++;
+        addEvent(match.min, 'goal', `⚽ گل! ${shooter.n} برای ${att.name} دروازه را باز کرد! · پاس گل: ${assister.n}`, 'key');
+        addTimelinePin(match.min, '⚽');
+        playTone('goal');
+      } else if (outcome < 0.42) {
+        att.onTarget++;
+        addEvent(match.min, 'normal', `🧤 واکنش عالی ${def.squad.xi[0].n}! شوت خطرناک ${shooter.n} مهار شد.`, 'all');
+      } else if (outcome < 0.48) {
+        addEvent(match.min, 'var', `💥 تیرک دروازه! ضربه دیدنی ${shooter.n} به تیرک افقی کوبیده شد!`, 'key');
+      } else {
+        if (r() < 0.4) att.corners++;
+        addEvent(match.min, 'normal', `شوت ${shooter.n} (${att.name}) با اختلاف کم از کنار دروازه بیرون رفت.`, 'all');
+      }
+    }
+
+    function getPlayerPitchXY(sideKey, idx) {
+      const s = match[sideKey];
+      const base = (FORM_COORDS[s.formation] || FORM_COORDS['4-3-3'])[idx] || [200, 175];
+      let x = base[0], y = base[1];
+      // Tactical shifts
+      if (idx > 0) {
+        if (s.tactics.defLine === 'high') x += 26;
+        if (s.tactics.defLine === 'deep') x -= 20;
+        if (s.tactics.width === 'wide') y = 175 + (y - 175) * 1.15;
+        if (s.tactics.width === 'narrow') y = 175 + (y - 175) * 0.82;
+        x += match.ball.zone * 22;
+      } else if (s.tactics.gkStyle === 'sweeper') {
+        x += 22;
+      }
+      x = Math.max(26, Math.min(574, x));
+      y = Math.max(30, Math.min(320, y));
+      if (sideKey === 'away') x = 600 - x;
+      return { x, y };
+    }
+
+    function renderLivePitch() {
+      const layer = document.getElementById('pitch-players-layer');
+      let svg = '';
+      ['home', 'away'].forEach(sideKey => {
+        const s = match[sideKey];
+        s.squad.xi.forEach((p, idx) => {
+          const { x, y } = getPlayerPitchXY(sideKey, idx);
+          const isAct = match.activePlayer && match.activePlayer.side === sideKey && match.activePlayer.idx === idx;
+          const showLabel = state.pitchNamesMode === 'all' || isAct;
+          const fill = idx === 0 ? '#f59e0b' : s.color;
+          const stroke = isAct ? '#ffe38a' : (s.color === '#e2e8f0' ? '#1e3a8a' : '#ffffff');
+          svg += `<g class="pitch-player" transform="translate(${x.toFixed(1)},${y.toFixed(1)})">`;
+          if (isAct) svg += `<circle r="15" fill="none" stroke="#ffe38a" stroke-width="2.2" opacity="0.85"/>`;
+          if (p.injured) svg += `<circle r="14" fill="rgba(239,68,68,0.45)" stroke="#ef4444" stroke-width="2"/>`;
+          svg += `<circle r="9.5" fill="${fill}" stroke="${stroke}" stroke-width="${isAct ? 2.5 : 1.6}"/>`;
+          svg += `<text y="3.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="${fill === '#e2e8f0' ? '#0b2545' : '#fff'}">${idx+1}</text>`;
+          if (p.yc > 0) svg += `<rect x="7" y="-11" width="5.5" height="8" rx="1" fill="#facc15" stroke="#111" stroke-width="0.6"/>`;
+          if (showLabel) {
+            svg += `<text y="20" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff" stroke="rgba(0,0,0,0.75)" stroke-width="2.5" paint-order="stroke">${p.n}</text>`;
+          }
+          svg += `</g>`;
+        });
+      });
+      layer.innerHTML = svg;
+
+      const ballEl = document.getElementById('pitch-ball-layer');
+      ballEl.setAttribute('transform', `translate(${match.ball.x.toFixed(1)},${match.ball.y.toFixed(1)})`);
+
+      const zoneNames = { '-2':'محوطه میزبان', '-1':'نیمه میزبان', '0':'میانه میدان', '1':'نیمه مهمان', '2':'محوطه مهمان' };
+      document.getElementById('pitch-zone-lbl').textContent = zoneNames[String(match.ball.zone)] || 'میانه میدان';
+    }
+
+    function drawTrajectory(ax, ay, sx, sy, gx, gy) {
+      const g = document.getElementById('pitch-trajectories');
+      g.innerHTML = `
+        <line x1="${ax}" y1="${ay}" x2="${sx}" y2="${sy}" stroke="rgba(255,255,255,0.65)" stroke-width="2" stroke-dasharray="4 4"/>
+        <line x1="${sx}" y1="${sy}" x2="${gx}" y2="${gy}" stroke="#ffe38a" stroke-width="2.4" stroke-dasharray="6 4"/>
+      `;
+    }
+
+    window.togglePitchNames = () => {
+      state.pitchNamesMode = state.pitchNamesMode === 'active' ? 'all' : 'active';
+      document.getElementById('btn-names-mode').textContent = state.pitchNamesMode === 'all' ? 'نام‌ها: همه (۲۲)' : 'نام‌ها: فقط فعال';
+      if (match) renderLivePitch();
+    };
+
+    function addEvent(min, type, text, cat) {
+      match.events.unshift({ min, type, text, cat });
+      document.getElementById('live-ticker').textContent = `${min}' — ${text}`;
+      renderEventsFeed();
+    }
+
+    function addTimelinePin(min, icon) {
+      const pct = Math.min(98, Math.max(2, (min / 93) * 100));
+      const pin = document.createElement('span');
+      pin.className = 'timeline-pin';
+      pin.style.right = pct + '%';
+      pin.title = `${min}'`;
+      pin.textContent = icon;
+      document.getElementById('timeline-pins').appendChild(pin);
+    }
+
+    function renderEventsFeed() {
+      const feed = document.getElementById('events-feed');
+      const filtered = match.events.filter(e => state.eventFilter === 'all' || e.cat === state.eventFilter);
+      feed.innerHTML = filtered.map(e =>
+        `<div class="ev-item ${e.type}"><span class="ev-min">${e.min}'</span><span>${e.text}</span></div>`
+      ).join('');
+    }
+
+    window.setEventFilter = (flt) => {
+      state.eventFilter = flt;
+      document.querySelectorAll('[data-flt]').forEach(b => b.classList.toggle('selected', b.dataset.flt === flt));
+      if (match) renderEventsFeed();
+    };
+
+    function updateScoreboardUI() {
+      document.getElementById('sb-home-goals').textContent = match.home.goals;
+      document.getElementById('sb-away-goals').textContent = match.away.goals;
+      document.getElementById('sb-minute').textContent = match.finished ? 'پایان بازی' : `${match.min}'`;
+      document.getElementById('mom-home').style.width = match.momentum + '%';
+      document.getElementById('mom-away').style.width = (100 - match.momentum) + '%';
+      document.getElementById('timeline-fill').style.width = Math.min(100, (match.min / 93) * 100) + '%';
+
+      const totPoss = Math.max(1, match.home.possTicks + match.away.possTicks);
+      const hPoss = Math.round(match.home.possTicks * 100 / totPoss);
+      const aPoss = 100 - hPoss;
+
+      const makeStat = (label, hv, av, unit='') => {
+        const sum = Math.max(1, hv + av);
+        return `<div class="stat-row">
+          <div class="stat-head"><span>${hv}${unit}</span><span>${label}</span><span>${av}${unit}</span></div>
+          <div class="stat-bar"><div class="stat-h" style="width:${(hv/sum)*100}%"></div><div class="stat-a" style="width:${(av/sum)*100}%"></div></div>
+        </div>`;
+      };
+      document.getElementById('live-stats-box').innerHTML =
+        makeStat('مالکیت توپ', hPoss, aPoss, '%') +
+        makeStat('تعداد شوت', match.home.shots, match.away.shots) +
+        makeStat('شوت در چارچوب', match.home.onTarget, match.away.onTarget) +
+        makeStat('کرنر', match.home.corners, match.away.corners) +
+        makeStat('کارت زرد', match.home.yc, match.away.yc);
+    }
+
+    window.togglePauseMatch = () => {
+      if (!match || match.finished) return;
+      match.paused = !match.paused;
+      document.getElementById('btn-pause-match').textContent = match.paused ? '▶ ادامه' : '⏸ توقف';
+    };
+
+    window.setMatchSpeed = (spd) => {
+      if (!match) return;
+      match.speed = spd;
+      document.querySelectorAll('[data-spd]').forEach(c => c.classList.toggle('selected', Number(c.dataset.spd) === spd));
+      startMatchLoop();
+    };
+
+    window.finishMatchInstant = () => {
+      if (!match || match.finished) return;
+      match.paused = false;
+      clearInterval(matchTimer);
+      while (!match.finished) stepMinute();
+    };
+
+    window.setLiveMentality = (m) => {
+      if (!match || match.finished) return;
+      match.home.tactics.mentality = m;
+      updateLiveMentalityUI();
+      addEvent(match.min, 'tactic', `تغییر تاکتیک زنده: ذهنیت ${match.home.name} به «${m==='attacking'?'هجومی':m==='defensive'?'دفاعی':'متعادل'}» تغییر کرد.`, 'tactic');
+    };
+    function updateLiveMentalityUI() {
+      const m = match?.home?.tactics?.mentality || 'balanced';
+      document.getElementById('live-ment-def').classList.toggle('selected', m === 'defensive');
+      document.getElementById('live-ment-bal').classList.toggle('selected', m === 'balanced');
+      document.getElementById('live-ment-att').classList.toggle('selected', m === 'attacking');
+    }
+
+    // Live Substitutions + 10-Second Injury Rule
+    function triggerInjurySubModal(injuredIdx) {
+      match.paused = true;
+      subSelection = { outIdx: injuredIdx, inIdx: 0, forcedInjuryIdx: injuredIdx };
+      openSubModal(true);
+      let left = 10;
+      const badge = document.getElementById('injury-timer-badge');
+      badge.classList.remove('hidden');
+      badge.textContent = `⏱ ${left} ثانیه`;
+      clearInterval(injuryCountdown);
+      injuryCountdown = setInterval(() => {
+        left--;
+        badge.textContent = `⏱ ${left} ثانیه`;
+        if (left <= 0) {
+          clearInterval(injuryCountdown);
+          confirmLiveSub();
+          showToast('زمان ۱۰ ثانیه تمام شد — تعویض خودکار انجام شد');
+        }
+      }, 1000);
+    }
+
+    window.openSubModal = (isInjury) => {
+      if (!match || match.finished) return;
+      if (match.home.subsUsed >= 5) { showToast('سقف ۵ تعویض پر شده است'); return; }
+      match.paused = true;
+      if (!isInjury) {
+        subSelection = { outIdx: null, inIdx: null, forcedInjuryIdx: null };
+        document.getElementById('injury-timer-badge').classList.add('hidden');
+        document.getElementById('sub-modal-title').textContent = '🔄 تعویض زنده';
+      } else {
+        document.getElementById('sub-modal-title').textContent = '🚑 تعویض اجباری بازیکن مصدوم';
+      }
+      renderSubLists();
+      document.getElementById('sub-modal').classList.add('open');
+    };
+
+    function renderSubLists() {
+      const outEl = document.getElementById('sub-out-list');
+      const inEl = document.getElementById('sub-in-list');
+      outEl.innerHTML = match.home.squad.xi.map((p, i) => `
+        <div class="player-row ${subSelection.outIdx === i ? 'swap-active' : ''}" onclick="pickSubOut(${i})">
+          <span>${p.injured ? '🚑 ' : ''}<b>${p.n}</b> <small class="muted">(${Math.round(p.stamina)}%)</small></span>
+          <span class="pos-tag">${p.p}</span>
+        </div>`).join('');
+      inEl.innerHTML = match.home.squad.bench.map((p, i) => `
+        <div class="player-row ${subSelection.inIdx === i ? 'swap-active' : ''}" onclick="pickSubIn(${i})">
+          <span><b>${p.n}</b> <small class="muted">(${p.r})</small></span>
+          <span class="pos-tag">${p.p}</span>
+        </div>`).join('');
+    }
+    window.pickSubOut = (i) => { subSelection.outIdx = i; renderSubLists(); };
+    window.pickSubIn = (i) => { subSelection.inIdx = i; renderSubLists(); };
+
+    window.confirmLiveSub = () => {
+      clearInterval(injuryCountdown);
+      if (subSelection.outIdx === null || subSelection.inIdx === null) { showToast('بازیکن خروجی و ورودی را انتخاب کن'); return; }
+      const outP = match.home.squad.xi[subSelection.outIdx];
+      const inP = match.home.squad.bench[subSelection.inIdx];
+      inP.stamina = 100; inP.injured = false;
+      match.home.squad.xi[subSelection.outIdx] = inP;
+      match.home.squad.bench[subSelection.inIdx] = outP;
+      match.home.subsUsed++;
+      document.getElementById('subs-left').textContent = String(5 - match.home.subsUsed);
+      addEvent(match.min, 'tactic', `🔄 تعویض (${match.home.name}): ${inP.n} با انرژی ۱۰۰٪ به جای ${outP.n} وارد زمین شد.`, 'key');
+      addTimelinePin(match.min, '🔄');
+      closeSubModal();
+      renderLivePitch();
+    };
+
+    window.closeSubModal = () => {
+      clearInterval(injuryCountdown);
+      document.getElementById('sub-modal').classList.remove('open');
+      if (match && !match.finished) { match.paused = false; document.getElementById('btn-pause-match').textContent = '⏸ توقف'; }
+    };
+
+    function finishMatch() {
+      match.finished = true;
+      clearInterval(matchTimer);
+      clearInterval(injuryCountdown);
+      addEvent(match.min, 'goal', `🏁 سوت پایان: ${match.home.name} ${match.home.goals} – ${match.away.goals} ${match.away.name}`, 'key');
+      playTone('whistle');
+      updateScoreboardUI();
+      document.getElementById('post-match-actions').classList.remove('hidden');
+
+      // Record History
+      const res = match.home.goals > match.away.goals ? 'W' : match.home.goals < match.away.goals ? 'L' : 'D';
+      profile.history.unshift({
+        date: new Date().toLocaleDateString('fa-IR'),
+        mode: match.mode,
+        home: match.home.name, away: match.away.name,
+        hg: match.home.goals, ag: match.away.goals, res
+      });
+      if (profile.history.length > 50) profile.history.pop();
+
+      // Update ELO ONLY on Live PvP (challenge or online)
+      if (match.isLivePvP) {
+        const expected = 1 / (1 + Math.pow(10, (match.oppElo - profile.elo) / 400));
+        const actual = res === 'W' ? 1 : res === 'D' ? 0.5 : 0;
+        const delta = Math.round(32 * (actual - expected));
+        profile.elo = Math.max(100, profile.elo + delta);
+        if (res === 'W') profile.pvpWins++; else if (res === 'L') profile.pvpLosses++; else profile.pvpDraws++;
+        showToast(`تغییر ریتینگ ELO لایو: ${delta >= 0 ? '+' : ''}${delta}`);
+      }
+
+      // Cup progression
+      if (match.mode === 'cup' && cupState) {
+        handleCupMatchFinished(res === 'W' || (res === 'D' && Math.random() < 0.5));
+      }
+
+      saveLocalProfile();
+      updateHeaderUI();
+    }
+
+    window.exitMatchView = () => {
+      clearInterval(matchTimer); clearInterval(injuryCountdown);
+      document.getElementById('live-match-view').classList.add('hidden');
+      switchTab(state.activeTab);
+    };
+
+    window.rematchCurrent = () => {
+      if (!match) return;
+      if (match.mode === 'ai') startAiMatch();
+      else exitMatchView();
+    };
+
+    // Start AI Match
+    window.startAiMatch = () => {
+      launchMatch({
+        mode: 'ai', isLivePvP: false, durationSec: state.aiDur,
+        homeTeamId: state.myTeamId, homeFormation: state.formation, homeSquad: state.squad, homeTactics: state.tactics,
+        awayTeamId: state.oppTeamId, awayFormation: FORMATIONS[Math.floor(Math.random()*3)],
+        awaySquad: cloneSquad(state.oppTeamId), awayTactics: buildAiOpponentTactics(state.aiDiff),
+        awayAiDiff: state.aiDiff
+      });
+    };
+
+    // =========================================================================
+    // 7. POST-MATCH SHARE (TEXT + PNG CARD)
+    // =========================================================================
+    window.copyMatchSummaryText = () => {
+      if (!match) return;
+      const keyLines = match.events.filter(e => e.cat === 'key').reverse().map(e => `${e.min}' ${e.text}`).join('\n');
+      const txt = `⚽ نتیجه Calcio Tactica:\n${match.home.name} ${match.home.goals} - ${match.away.goals} ${match.away.name}\nشوت‌ها: ${match.home.shots} به ${match.away.shots}\n\nاتفاقات مهم:\n${keyLines}`;
+      copyRawText(txt);
+    };
+
+    window.downloadResultCardPNG = () => {
+      if (!match) return;
+      const cv = document.getElementById('share-canvas');
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#0b2545'; ctx.fillRect(0, 0, 900, 520);
+      // Italian bar
+      ctx.fillStyle = '#008c45'; ctx.fillRect(0, 0, 300, 12);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(300, 0, 300, 12);
+      ctx.fillStyle = '#cd212a'; ctx.fillRect(600, 0, 300, 12);
+
+      ctx.fillStyle = '#ffe38a'; ctx.font = 'bold 28px Vazirmatn, Tahoma'; ctx.textAlign = 'center';
+      ctx.fillText('CALCIO TACTICA — FULL TIME', 450, 72);
+
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px Vazirmatn, Tahoma';
+      ctx.fillText(match.home.name, 220, 185);
+      ctx.fillText(match.away.name, 680, 185);
+
+      ctx.fillStyle = '#ffe38a'; ctx.font = 'bold 76px Tahoma';
+      ctx.fillText(`${match.home.goals}  -  ${match.away.goals}`, 450, 200);
+
+      ctx.fillStyle = '#cbd6e6'; ctx.font = '20px Vazirmatn, Tahoma';
+      const totP = Math.max(1, match.home.possTicks + match.away.possTicks);
+      const hp = Math.round(match.home.possTicks * 100 / totP);
+      ctx.fillText(`مالکیت: ${hp}%  |  ${100-hp}%`, 450, 290);
+      ctx.fillText(`شوت (در چارچوب): ${match.home.shots} (${match.home.onTarget})  |  ${match.away.shots} (${match.away.onTarget})`, 450, 332);
+      ctx.fillText(`مربی: ${profile.displayName}  •  ELO: ${profile.elo}`, 450, 440);
+
+      const link = document.createElement('a');
+      link.download = `calcio-${match.home.id}-vs-${match.away.id}.png`;
+      link.href = cv.toDataURL('image/png');
+      link.click();
+      showToast('کارت نتیجه PNG دانلود شد ✓');
+    };
+
+    // =========================================================================
+    // 8. PVP: NO-VPN CHALLENGE CODE & ONLINE FIREBASE LOBBY
+    // =========================================================================
+    window.switchPvpSub = (sub) => {
+      document.getElementById('pvp-sub-challenge').classList.toggle('selected', sub === 'challenge');
+      document.getElementById('pvp-sub-online').classList.toggle('selected', sub === 'online');
+      document.getElementById('pvp-challenge-panel').classList.toggle('hidden', sub !== 'challenge');
+      document.getElementById('pvp-online-panel').classList.toggle('hidden', sub !== 'online');
+    };
+
+    window.generateChallengeCode = () => {
+      const payload = {
+        v: 1, n: profile.displayName, e: profile.elo,
+        t: state.myTeamId, f: state.formation, tac: state.tactics
+      };
+      const code = 'CT-' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      document.getElementById('my-challenge-out').value = code;
+      copyText('my-challenge-out');
+      showToast('کد چالش ساخته و کپی شد! برای دوستت بفرست ✓');
+    };
+
+    window.startChallengeMatch = () => {
+      const raw = document.getElementById('opp-challenge-in').value.trim();
+      if (!raw.startsWith('CT-')) { showToast('کد چالش نامعتبر است'); return; }
+      try {
+        const opp = JSON.parse(decodeURIComponent(escape(atob(raw.slice(3)))));
+        if (!TEAMS[opp.t]) throw new Error('Invalid team');
+        const seed = (opp.t.charCodeAt(0) * 997 + state.myTeamId.charCodeAt(0) * 313 + Date.now() % 10000);
+        launchMatch({
+          mode: 'challenge', isLivePvP: true, durationSec: 32, seed,
+          oppName: opp.n || 'دوست', oppElo: opp.e || 1000,
+          homeTeamId: state.myTeamId, homeFormation: state.formation, homeSquad: state.squad, homeTactics: state.tactics,
+          awayTeamId: opp.t, awayFormation: opp.f || '4-3-3', awaySquad: cloneSquad(opp.t), awayTactics: opp.tac
+        });
+      } catch(e) { showToast('کد چالش ناقص یا خراب است'); }
+    };
+
+    // Online Firebase Lobby
+    let lobbyUnsub = null, currentLobbyCode = null, isLobbyHost = false, lastLobbyData = null;
+
+    window.createOnlineLobby = async () => {
+      if (!isOnlineReady) { showToast('اتصال Firebase برقرار نیست — از حالت «کد چالش بدون فیلترشکن» استفاده کن'); return; }
+      const code = Math.random().toString(36).slice(2, 8).toUpperCase();
+      try {
+        await fbMods.setDoc(fbMods.doc(db, 'lobbies', code), {
+          code, status: 'waiting', seed: Math.floor(Math.random() * 999999),
+          host: { uid: profile.uid, name: profile.displayName, elo: profile.elo, ready: false, team: state.myTeamId, form: state.formation, tac: state.tactics },
+          guest: null, chat: []
+        });
+        isLobbyHost = true;
+        subscribeLobby(code);
+      } catch(e) { showToast('خطا در ساخت لابی (اینترنت/فیلترشکن را چک کن)'); }
+    };
+
+    window.joinOnlineLobby = async () => {
+      if (!isOnlineReady) { showToast('اتصال Firebase برقرار نیست'); return; }
+      const code = document.getElementById('join-lobby-code').value.trim().toUpperCase();
+      if (!code) return;
+      try {
+        const ref = fbMods.doc(db, 'lobbies', code);
+        const snap = await fbMods.getDoc(ref);
+        if (!snap.exists()) { showToast('لابی با این کد پیدا نشد'); return; }
+        await fbMods.updateDoc(ref, {
+          guest: { uid: profile.uid, name: profile.displayName, elo: profile.elo, ready: false, team: state.myTeamId, form: state.formation, tac: state.tactics }
+        });
+        isLobbyHost = false;
+        subscribeLobby(code);
+      } catch(e) { showToast('خطا در ورود به لابی'); }
+    };
+
+    function subscribeLobby(code) {
+      if (lobbyUnsub) lobbyUnsub();
+      currentLobbyCode = code;
+      document.getElementById('active-lobby-box').classList.remove('hidden');
+      document.getElementById('lbl-lobby-code').textContent = code;
+      lobbyUnsub = fbMods.onSnapshot(fbMods.doc(db, 'lobbies', code), (snap) => {
+        if (!snap.exists()) return;
+        const d = snap.data();
+        lastLobbyData = d;
+        document.getElementById('lob-host-name').textContent = d.host?.name || '—';
+        document.getElementById('lob-host-status').textContent = d.host?.ready ? 'آماده ✓' : 'در حال چیدمان';
+        document.getElementById('lob-guest-name').textContent = d.guest?.name || 'در انتظار حریف...';
+        document.getElementById('lob-guest-status').textContent = d.guest ? (d.guest.ready ? 'آماده ✓' : 'در حال چیدمان') : 'منتظر';
+        document.getElementById('btn-add-opp-friend').classList.toggle('hidden', !d.guest);
+
+        const chatEl = document.getElementById('lobby-chat-box');
+        chatEl.innerHTML = (d.chat || []).map(c => `<div class="chat-msg ${c.uid===profile.uid?'me':''}"><b>${c.n}:</b> ${c.m}</div>`).join('');
+        chatEl.scrollTop = chatEl.scrollHeight;
+
+        if (d.host?.ready && d.guest?.ready && d.status === 'waiting') {
+          if (isLobbyHost) fbMods.updateDoc(fbMods.doc(db, 'lobbies', code), { status: 'started' }).catch(()=>{});
+          const mySide = isLobbyHost ? d.host : d.guest;
+          const oppSide = isLobbyHost ? d.guest : d.host;
+          launchMatch({
+            mode: 'online', isLivePvP: true, durationSec: 32, seed: d.seed,
+            oppName: oppSide.name, oppElo: oppSide.elo,
+            homeTeamId: mySide.team, homeFormation: mySide.form, homeSquad: cloneSquad(mySide.team), homeTactics: mySide.tac,
+            awayTeamId: oppSide.team, awayFormation: oppSide.form, awaySquad: cloneSquad(oppSide.team), awayTactics: oppSide.tac
+          });
+        }
+      });
+    }
+
+    window.toggleLobbyReady = async () => {
+      if (!currentLobbyCode || !lastLobbyData) return;
+      const role = isLobbyHost ? 'host' : 'guest';
+      const curReady = !lastLobbyData[role]?.ready;
+      await fbMods.updateDoc(fbMods.doc(db, 'lobbies', currentLobbyCode), {
+        [role]: { uid: profile.uid, name: profile.displayName, elo: profile.elo, ready: curReady, team: state.myTeamId, form: state.formation, tac: state.tactics }
+      });
+      document.getElementById('btn-ready-toggle').textContent = curReady ? '✕ لغو آمادگی' : '✓ آماده‌ام (ارسال مخفی تاکتیک)';
+    };
+
+    window.sendLobbyChat = async () => {
+      const inp = document.getElementById('lobby-chat-input');
+      const m = inp.value.trim();
+      if (!m || !currentLobbyCode || !lastLobbyData) return;
+      inp.value = '';
+      const next = [...(lastLobbyData.chat || []).slice(-25), { uid: profile.uid, n: profile.displayName, m }];
+      await fbMods.updateDoc(fbMods.doc(db, 'lobbies', currentLobbyCode), { chat: next }).catch(()=>{});
+    };
+
+    window.leaveOnlineLobby = () => {
+      if (lobbyUnsub) lobbyUnsub();
+      currentLobbyCode = null;
+      document.getElementById('active-lobby-box').classList.add('hidden');
+    };
+
+    window.addCurrentOpponentAsFriend = () => {
+      if (!lastLobbyData) return;
+      const opp = isLobbyHost ? lastLobbyData.guest : lastLobbyData.host;
+      if (opp && !profile.friends.some(f => f.name === opp.name)) {
+        profile.friends.push({ name: opp.name, elo: opp.elo || 1000 });
+        saveLocalProfile(); renderFriends();
+        showToast(`${opp.name} به لیست دوستان اضافه شد ✓`);
+      }
+    };
+
+    // =========================================================================
+    // 9. 4-PLAYER KNOCKOUT CUP
+    // =========================================================================
+    let cupState = null;
+
+    window.createCup = async (isOnline) => {
+      const allIds = Object.keys(TEAMS).filter(id => id !== state.myTeamId).sort(() => Math.random() - 0.5);
+      const code = 'CUP' + Math.floor(100 + Math.random() * 899);
+      cupState = {
+        code, isOnline, round: 'semi',
+        players: isOnline
+          ? [{ name: profile.displayName, team: state.myTeamId, isMe: true }]
+          : [
+              { name: profile.displayName, team: state.myTeamId, isMe: true },
+              { name: 'ربات ۱', team: allIds[0], isMe: false },
+              { name: 'ربات ۲', team: allIds[1], isMe: false },
+              { name: 'ربات ۳', team: allIds[2], isMe: false }
+            ],
+        finalists: [], champion: null
+      };
+      if (isOnline && isOnlineReady) {
+        await fbMods.setDoc(fbMods.doc(db, 'cups', code), cupState).catch(()=>{});
+      }
+      renderCup();
+      showToast(isOnline ? `جام آنلاین با کد ${code} ساخته شد` : 'جام حذفی ۴ نفره آماده است!');
+    };
+
+    window.joinOnlineCup = async () => {
+      const code = document.getElementById('join-cup-code').value.trim().toUpperCase();
+      if (!isOnlineReady || !code) { showToast('کد معتبر وارد کن یا اتصال آنلاین را چک کن'); return; }
+      const snap = await fbMods.getDoc(fbMods.doc(db, 'cups', code)).catch(()=>null);
+      if (!snap || !snap.exists()) { showToast('جامی با این کد پیدا نشد'); return; }
+      cupState = snap.data();
+      if (cupState.players.length < 4) {
+        cupState.players.push({ name: profile.displayName, team: state.myTeamId, isMe: true });
+        await fbMods.updateDoc(fbMods.doc(db, 'cups', code), { players: cupState.players });
+      }
+      renderCup();
+    };
+
+    window.fillCupWithAi = () => {
+      if (!cupState) return;
+      const used = cupState.players.map(p => p.team);
+      const avail = Object.keys(TEAMS).filter(id => !used.includes(id));
+      while (cupState.players.length < 4 && avail.length) {
+        cupState.players.push({ name: 'ربات ' + cupState.players.length, team: avail.pop(), isMe: false });
+      }
+      renderCup();
+    };
+
+    window.inviteFriendToCupPrompt = () => {
+      if (!cupState) return;
+      copyRawText(`🏆 دعوت به جام حذفی ۴ نفره Calcio Tactica! کد جام: ${cupState.code}`);
+      showToast('متن دعوت به جام کپی شد — برای دوستانت بفرست ✓');
+    };
+
+    function renderCup() {
+      document.getElementById('cup-wins-count').textContent = profile.cupsWon || 0;
+      const area = document.getElementById('cup-active-area');
+      if (!cupState) { area.classList.add('hidden'); return; }
+      area.classList.remove('hidden');
+      document.getElementById('cup-header-info').textContent = `جام حذفی ۴ نفره • کد: ${cupState.code} (${cupState.players.length}/4 نفر)`;
+      document.getElementById('btn-cup-invite-friend').classList.toggle('hidden', !cupState.isOnline);
+      document.getElementById('btn-cup-fill-ai').classList.toggle('hidden', cupState.players.length >= 4);
+
+      const br = document.getElementById('cup-bracket');
+      if (cupState.players.length < 4) {
+        br.innerHTML = `<div class="match-box"><b>اعضای فعلی جام:</b><br>${cupState.players.map(p=>`• ${p.name} (${TEAMS[p.team].name})`).join('<br>')}<br><small class="muted">کد ${cupState.code} را به دوستانت بده یا با دکمه بالا جای خالی را با ربات پر کن.</small></div>`;
+        return;
+      }
+      const p = cupState.players;
+      let html = `
+        <div class="match-box">
+          <b>نیمه‌نهایی ۱</b><br>
+          ${p[0].name} (${TEAMS[p[0].team].name}) 🆚 ${p[1].name} (${TEAMS[p[1].team].name})
+          ${cupState.round === 'semi' ? `<br><button class="btn btn-green btn-sm" style="margin-top:8px" onclick="playCupMatch()">⚽ بازی نیمه‌نهایی</button>` : ''}
+        </div>
+        <div class="match-box">
+          <b>نیمه‌نهایی ۲</b><br>
+          ${p[2].name} (${TEAMS[p[2].team].name}) 🆚 ${p[3].name} (${TEAMS[p[3].team].name})
+        </div>`;
+      if (cupState.round === 'final' && cupState.finalists.length === 2) {
+        html += `<div class="match-box" style="grid-column:1/-1;border-color:var(--gold);background:var(--gold-soft)">
+          <b>🏆 فینال جام حذفی</b><br>
+          ${cupState.finalists[0].name} (${TEAMS[cupState.finalists[0].team].name}) 🆚 ${cupState.finalists[1].name} (${TEAMS[cupState.finalists[1].team].name})
+          <br><button class="btn btn-gold btn-sm" style="margin-top:8px" onclick="playCupMatch()">🏆 شروع فینال</button>
+        </div>`;
+      }
+      if (cupState.champion) {
+        html += `<div class="match-box" style="grid-column:1/-1;background:#ecfdf3;border-color:#22c55e">
+          <b>🎉 قهرمان جام: ${cupState.champion.name} (${TEAMS[cupState.champion.team].name})!</b>
+        </div>`;
+      }
+      br.innerHTML = html;
+    }
+
+    window.playCupMatch = () => {
+      if (!cupState) return;
+      const opp = cupState.round === 'semi' ? cupState.players[1] : cupState.finalists[1];
+      launchMatch({
+        mode: 'cup', isLivePvP: false, durationSec: 22,
+        homeTeamId: state.myTeamId, homeFormation: state.formation, homeSquad: state.squad, homeTactics: state.tactics,
+        awayTeamId: opp.team, awayFormation: '4-3-3', awaySquad: cloneSquad(opp.team), awayTactics: buildAiOpponentTactics('medium'),
+        awayAiDiff: 'medium'
+      });
+    };
+
+    function handleCupMatchFinished(userWon) {
+      if (cupState.round === 'semi') {
+        if (!userWon) { showToast('در نیمه‌نهایی حذف شدی!'); cupState.round = 'done'; }
+        else {
+          const otherWinner = Math.random() < 0.5 ? cupState.players[2] : cupState.players[3];
+          cupState.finalists = [cupState.players[0], otherWinner];
+          cupState.round = 'final';
+          showToast('صعود به فینال جام حذفی! 🏆');
+        }
+      } else if (cupState.round === 'final') {
+        if (userWon) {
+          cupState.champion = cupState.finalists[0];
+          profile.cupsWon = (profile.cupsWon || 0) + 1;
+          showToast('🎉 تبریک! قهرمان جام حذفی ۴ نفره شدی!');
+        } else {
+          cupState.champion = cupState.finalists[1];
+          showToast('نایب‌قهرمان جام حذفی شدی!');
+        }
+        cupState.round = 'done';
+      }
+      renderCup();
+    }
+
+    window.resetCup = () => { cupState = null; renderCup(); };
+
+    // =========================================================================
+    // 10. FRIENDS, HISTORY, LEADERBOARD & AUTH
+    // =========================================================================
+    window.addFriendManual = () => {
+      const inp = document.getElementById('add-friend-input');
+      const name = inp.value.trim();
+      if (!name) return;
+      if (!profile.friends.some(f => f.name === name)) {
+        profile.friends.push({ name, elo: 1000 });
+        saveLocalProfile(); renderFriends();
+        showToast(`${name} به دوستان اضافه شد ✓`);
+      }
+      inp.value = '';
+    };
+
+    function renderFriends() {
+      const fl = document.getElementById('friends-list');
+      fl.innerHTML = profile.friends.length
+        ? profile.friends.map((f, i) => `<div class="player-row" style="cursor:default">
+            <span>👤 <b>${f.name}</b> <small class="muted">(ELO ${f.elo})</small></span>
+            <button class="btn btn-outline btn-sm" onclick="removeFriend(${i})">حذف</button>
+          </div>`).join('')
+        : '<p class="muted">هنوز دوستی اضافه نکردی.</p>';
+
+      const il = document.getElementById('invites-list');
+      il.innerHTML = (profile.invites || []).length
+        ? profile.invites.map((inv, i) => `<div class="player-row" style="cursor:default">
+            <span>${inv.from} — کد: <b>${inv.code}</b></span>
+            <div style="display:flex;gap:4px">
+              <button class="btn btn-green btn-sm" onclick="acceptInvite(${i})">قبول</button>
+              <button class="btn btn-red btn-sm" onclick="rejectInvite(${i})">رد</button>
+            </div>
+          </div>`).join('')
+        : '<p class="muted">دعوت‌نامه جدیدی نداری.</p>';
+    }
+    window.removeFriend = (i) => { profile.friends.splice(i, 1); saveLocalProfile(); renderFriends(); };
+    window.rejectInvite = (i) => { profile.invites.splice(i, 1); saveLocalProfile(); renderFriends(); };
+    window.acceptInvite = (i) => {
+      const inv = profile.invites.splice(i, 1)[0];
+      saveLocalProfile(); renderFriends();
+      switchTab('pvp'); switchPvpSub('online');
+      document.getElementById('join-lobby-code').value = inv.code;
+      joinOnlineLobby();
+    };
+
+    function renderHistory() {
+      const h = profile.history || [];
+      let w = 0, d = 0, l = 0, gf = 0, ga = 0, cs = 0;
+      h.forEach(m => {
+        if (m.res === 'W') w++; else if (m.res === 'D') d++; else l++;
+        gf += m.hg; ga += m.ag;
+        if (m.ag === 0) cs++;
+      });
+      const pct = h.length ? Math.round((w / h.length) * 100) : 0;
+      document.getElementById('perf-summary-body').innerHTML = `
+        <tr><td><b>${h.length}</b></td><td style="color:var(--green)"><b>${w}</b></td><td>${d}</td><td style="color:var(--red)"><b>${l}</b></td><td>${gf}</td><td>${ga}</td><td>${gf-ga}</td><td>${cs}</td><td><b>${pct}%</b></td></tr>`;
+
+      const list = document.getElementById('match-history-list');
+      list.innerHTML = h.length
+        ? h.map(m => `<div class="player-row" style="cursor:default">
+            <span><b>${m.home}</b> ${m.hg} – ${m.ag} <b>${m.away}</b> <small class="muted">(${m.mode === 'ai' ? 'ربات' : m.mode === 'cup' ? 'جام' : 'PvP'} • ${m.date})</small></span>
+            <span class="pos-tag" style="background:${m.res==='W'?'#dcfce7':m.res==='L'?'#fee2e2':'#f1f5f9'}">${m.res==='W'?'برد':m.res==='L'?'باخت':'مساوی'}</span>
+          </div>`).join('')
+        : '<p class="muted">هنوز مسابقه‌ای ثبت نشده است.</p>';
+    }
+
+    window.clearHistory = () => { profile.history = []; saveLocalProfile(); renderHistory(); showToast('تاریخچه پاک شد'); };
+
+    window.loadLeaderboard = async () => {
+      const tbody = document.getElementById('leaderboard-body');
+      let rows = [{ displayName: profile.displayName + ' (تو)', elo: profile.elo, pvpWins: profile.pvpWins, pvpLosses: profile.pvpLosses, cupsWon: profile.cupsWon }];
+      if (isOnlineReady) {
+        try {
+          const q = fbMods.query(fbMods.collection(db, 'users'), fbMods.orderBy('elo', 'desc'), fbMods.limit(20));
+          const snap = await fbMods.getDocs(q);
+          if (!snap.empty) rows = snap.docs.map(d => d.data());
+        } catch(e){}
+      }
+      tbody.innerHTML = rows.map((u, idx) => `
+        <tr><td><b>${idx + 1}</b></td><td><b>${u.displayName || 'مربی'}</b></td><td><b>${u.elo || 1000}</b></td><td>${u.pvpWins || 0}</td><td>${u.pvpLosses || 0}</td><td>🏆 ${u.cupsWon || 0}</td></tr>`).join('');
+    };
+
+    // Auth Modal
+    window.openAuthModal = () => document.getElementById('auth-modal').classList.add('open');
+    window.closeModal = (id) => document.getElementById(id).classList.remove('open');
+    window.setAuthMode = (m) => {
+      state.authMode = m;
+      document.getElementById('auth-tab-login').classList.toggle('selected', m === 'login');
+      document.getElementById('auth-tab-reg').classList.toggle('selected', m === 'register');
+      document.getElementById('auth-name').classList.toggle('hidden', m === 'login');
+    };
+
+    window.submitAuth = async () => {
+      const email = document.getElementById('auth-email').value.trim();
+      const pass = document.getElementById('auth-pass').value;
+      const name = document.getElementById('auth-name').value.trim() || email.split('@')[0];
+      if (!email || pass.length < 6) { showToast('ایمیل معتبر و رمز حداقل ۶ کاراکتری وارد کن'); return; }
+
+      if (!isOnlineReady) {
+        profile.displayName = name; profile.isGuest = false;
+        saveLocalProfile(); updateHeaderUI(); closeModal('auth-modal');
+        showToast('اکانت محلی فعال شد ✓');
+        return;
+      }
+      try {
+        if (state.authMode === 'register') {
+          const cred = await fbMods.createUserWithEmailAndPassword(auth, email, pass);
+          profile.uid = cred.user.uid; profile.displayName = name; profile.isGuest = false;
+          saveLocalProfile();
+        } else {
+          const cred = await fbMods.signInWithEmailAndPassword(auth, email, pass);
+          await syncProfileFromCloud(cred.user);
+        }
+        updateHeaderUI(); closeModal('auth-modal');
+        showToast('ورود موفقیت‌آمیز بود ✓');
+      } catch(e) { showToast('خطا در احراز هویت: ' + (e.code || 'بررسی اینترنت')); }
+    };
+
+    async function syncProfileFromCloud(u) {
+      try {
+        const snap = await fbMods.getDoc(fbMods.doc(db, 'users', u.uid));
+        if (snap.exists()) {
+          const d = snap.data();
+          profile = { ...profile, ...d, uid: u.uid, isGuest: false };
+          saveLocalProfile();
+        }
+      } catch(e){}
+    }
+
+    window.continueAsLocalGuest = () => {
+      const n = document.getElementById('auth-name').value.trim();
+      if (n) profile.displayName = n;
+      saveLocalProfile(); updateHeaderUI(); closeModal('auth-modal');
+    };
+
+    window.logoutUser = async () => {
+      if (isOnlineReady && auth) await fbMods.signOut(auth).catch(()=>{});
+      profile.isGuest = true; profile.displayName = 'مربی مهمان';
+      updateHeaderUI();
+      showToast('از حساب خارج شدی');
+    };
+
+    function updateHeaderUI() {
+      document.getElementById('hdr-user-pill').classList.remove('hidden');
+      document.getElementById('hdr-name').textContent = profile.displayName;
+      document.getElementById('hdr-elo').textContent = profile.elo;
+      document.getElementById('btn-logout').classList.toggle('hidden', profile.isGuest);
+      document.getElementById('cup-wins-count').textContent = profile.cupsWon || 0;
+    }
+
+    // Utilities
+    window.copyText = (elId) => {
+      const el = document.getElementById(elId);
+      if (el) copyRawText(el.value);
+    };
+    window.copyRawText = (txt) => {
+      if (!txt) return;
+      navigator.clipboard?.writeText(txt).then(() => showToast('کپی شد ✓')).catch(() => showToast('متن را دستی کپی کن'));
+    };
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
