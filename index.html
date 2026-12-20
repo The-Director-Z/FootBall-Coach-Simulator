@@ -308,9 +308,9 @@
           <div>
             <span class="sub-label">مدت زمان شبیه‌سازی بازی</span>
             <div class="chip-group" id="ai-dur-group">
-              <button class="chip" data-val="15" onclick="setAiDur(15)">سریع (~۱۵ ثانیه)</button>
-              <button class="chip selected" data-val="32" onclick="setAiDur(32)">عادی (~۳۰ ثانیه)</button>
-              <button class="chip" data-val="55" onclick="setAiDur(55)">کامل (~۵۵ ثانیه)</button>
+              <button class="chip" data-val="90" onclick="setAiDur(90)">سریع (~۱.۵ دقیقه)</button>
+              <button class="chip selected" data-val="270" onclick="setAiDur(270)">استاندارد (هر ۱۰ دقیقه = ۳۰ ثانیه)</button>
+              <button class="chip" data-val="450" onclick="setAiDur(450)">کامل (~۷.۵ دقیقه)</button>
             </div>
           </div>
         </div>
@@ -1037,7 +1037,7 @@
       myTeamId: 'barca',
       oppTeamId: 'milan',
       aiDiff: 'medium',
-      aiDur: 32,
+      aiDur: 270,
       formation: '4-2-3-1',
       squad: { xi: [], bench: [] },
       swapSelected: null,
@@ -1364,7 +1364,7 @@
         paused: false,
         finished: false,
         speed: 1,
-        baseStepMs: Math.max(120, Math.round((cfg.durationSec || 32) * 1000 / 93)),
+        baseStepMs: Math.max(120, Math.round((cfg.durationSec || 270) * 1000 / 90)),
         home: {
           id: cfg.homeTeamId,
           name: TEAMS[cfg.homeTeamId].name,
@@ -1951,7 +1951,7 @@
         if (!TEAMS[opp.t]) throw new Error('Invalid team');
         const seed = (opp.t.charCodeAt(0) * 997 + state.myTeamId.charCodeAt(0) * 313 + Date.now() % 10000);
         launchMatch({
-          mode: 'challenge', isLivePvP: true, durationSec: 32, seed,
+          mode: 'challenge', isLivePvP: true, durationSec: 270, seed,
           oppName: opp.n || 'دوست', oppElo: opp.e || 1000,
           homeTeamId: state.myTeamId, homeFormation: state.formation, homeSquad: state.squad, homeTactics: state.tactics,
           awayTeamId: opp.t, awayFormation: opp.f || '4-3-3', awaySquad: cloneSquad(opp.t), awayTactics: opp.tac
@@ -2016,7 +2016,7 @@
           const mySide = isLobbyHost ? d.host : d.guest;
           const oppSide = isLobbyHost ? d.guest : d.host;
           launchMatch({
-            mode: 'online', isLivePvP: true, durationSec: 32, seed: d.seed,
+            mode: 'online', isLivePvP: true, durationSec: 270, seed: d.seed,
             oppName: oppSide.name, oppElo: oppSide.elo,
             homeTeamId: mySide.team, homeFormation: mySide.form, homeSquad: cloneSquad(mySide.team), homeTactics: mySide.tac,
             awayTeamId: oppSide.team, awayFormation: oppSide.form, awaySquad: cloneSquad(oppSide.team), awayTactics: oppSide.tac
@@ -2160,7 +2160,7 @@
       if (!cupState) return;
       const opp = cupState.round === 'semi' ? cupState.players[1] : cupState.finalists[1];
       launchMatch({
-        mode: 'cup', isLivePvP: false, durationSec: 22,
+        mode: 'cup', isLivePvP: false, durationSec: 270,
         homeTeamId: state.myTeamId, homeFormation: state.formation, homeSquad: state.squad, homeTactics: state.tactics,
         awayTeamId: opp.team, awayFormation: '4-3-3', awaySquad: cloneSquad(opp.team), awayTactics: buildAiOpponentTactics('medium'),
         awayAiDiff: 'medium'
