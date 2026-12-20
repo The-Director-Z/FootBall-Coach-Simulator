@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Calcio Tactica — شبیه‌ساز تاکتیکی فوتبال ایتالیا</title>
+  <meta name="description" content="شبیه‌ساز تاکتیکی فوتبال ایتالیایی Calcio Tactica با زمین زنده ۲۲ نفره، بازی با ربات، لابی آنلاین PvP، کد چالش بدون فیلترشکن و جام حذفی ۴ نفره." />
+  <meta name="theme-color" content="#0b2545" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
@@ -135,6 +137,26 @@
       padding: 3px 7px; border-radius: 8px; background: var(--navy); color: #fff;
     }
     .pos-tag { font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 6px; background: var(--card-2); color: var(--navy); }
+
+    /* Team OVR Breakdown */
+    .ovr-breakdown {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 640px) { .ovr-breakdown { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .ovr-stat-card {
+      background: #fcfaf4; border: 1px solid var(--border); border-radius: 12px;
+      padding: 8px 10px; text-align: center;
+    }
+    .ovr-stat-card.main-ovr {
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+      color: #fff; border-color: var(--navy);
+    }
+    .ovr-stat-card .lbl { font-size: 11px; font-weight: 700; opacity: 0.8; display: block; }
+    .ovr-stat-card .val { font-size: 20px; font-weight: 900; line-height: 1.2; margin: 2px 0; }
+    .ovr-mini-bar { height: 4px; border-radius: 99px; background: rgba(0,0,0,0.1); overflow: hidden; margin-top: 4px; }
+    .ovr-stat-card.main-ovr .ovr-mini-bar { background: rgba(255,255,255,0.22); }
+    .ovr-mini-fill { height: 100%; border-radius: 99px; transition: width .25s ease; }
 
     /* Inputs */
     input, textarea, select {
@@ -450,7 +472,7 @@
             <div style="display:flex;gap:6px;flex-wrap:wrap">
               <button id="btn-cup-invite-friend" class="btn btn-outline btn-sm hidden" onclick="inviteFriendToCupPrompt()">📨 دعوت از دوستان</button>
               <button id="btn-cup-fill-ai" class="btn btn-outline btn-sm hidden" onclick="fillCupWithAi()">🤖 پر کردن جای خالی با ربات</button>
-              <button class="btn btn-red btn-sm" onclick="resetCup()">لغو جام</button>
+              <button id="btn-cup-close" class="btn btn-red btn-sm" onclick="resetCup()">🔒 بستن جام</button>
             </div>
           </div>
           <div class="bracket-grid" id="cup-bracket"></div>
@@ -526,6 +548,7 @@
           <span class="muted">برای تعویض، روی یک بازیکن و سپس بازیکن دوم کلیک کن</span>
         </div>
         <div class="chip-group" id="formation-group" style="margin-bottom:14px"></div>
+        <div class="ovr-breakdown" id="team-ovr-breakdown"></div>
         <div class="grid-2">
           <div>
             <span class="sub-label">ترکیب اصلی (۱۱ نفر) — میانگین: <b id="avg-ovr-lbl">85</b></span>
@@ -610,6 +633,7 @@
           <div>
             <div class="sb-score"><span id="sb-home-goals">0</span> - <span id="sb-away-goals">0</span></div>
             <div class="sb-min" id="sb-minute">0'</div>
+            <div id="sb-pen-score" class="hidden" style="font-size:12.5px;font-weight:800;color:#ffe38a;margin-top:4px;background:rgba(0,0,0,0.35);padding:3px 10px;border-radius:99px"></div>
           </div>
           <div>
             <div class="sb-team" id="sb-away-name">AC Milan</div>
@@ -690,6 +714,7 @@
             <button class="chip" id="live-ment-def" onclick="setLiveMentality('defensive')">دفاعی</button>
             <button class="chip selected" id="live-ment-bal" onclick="setLiveMentality('balanced')">متعادل</button>
             <button class="chip" id="live-ment-att" onclick="setLiveMentality('attacking')">هجومی</button>
+            <button class="btn btn-gold btn-sm" onclick="openLiveTacticsModal()">🧠 سیستم و تاکتیک</button>
             <button class="btn btn-primary btn-sm" onclick="openSubModal(false)">🔄 تعویض (<span id="subs-left">5</span>)</button>
           </div>
         </div>
@@ -727,7 +752,7 @@
   </main>
 
   <!-- ===================== AUTH MODAL ===================== -->
-  <div id="auth-modal" class="modal-backdrop">
+  <div id="auth-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="حساب مربیگری" onclick="if(event.target===this) closeModal('auth-modal')">
     <div class="modal-box">
       <div class="card-title">
         <span>👤 حساب مربیگری Calcio Tactica</span>
@@ -748,7 +773,7 @@
   </div>
 
   <!-- ===================== SUBSTITUTION & 10-SEC INJURY MODAL ===================== -->
-  <div id="sub-modal" class="modal-backdrop">
+  <div id="sub-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="تعویض زنده">
     <div class="modal-box">
       <div class="card-title">
         <span id="sub-modal-title">🔄 انجام تعویض زنده</span>
@@ -768,6 +793,59 @@
       <div style="display:flex;gap:8px;margin-top:14px">
         <button class="btn btn-green" style="flex:1" onclick="confirmLiveSub()">✓ انجام تعویض</button>
         <button class="btn btn-outline" onclick="closeSubModal()">بستن و ادامه بازی</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===================== LIVE TACTICS & FORMATION MODAL ===================== -->
+  <div id="live-tactics-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="تغییر سیستم و تاکتیک زنده" onclick="if(event.target===this) closeLiveTacticsModal()">
+    <div class="modal-box" style="max-width:620px">
+      <div class="card-title">
+        <span>🧠 تغییر سیستم و تاکتیک وسط بازی</span>
+        <button class="btn btn-outline btn-sm" onclick="closeLiveTacticsModal()">✕</button>
+      </div>
+      <div class="tac-group">
+        <span class="sub-label">چیدمان (فرم تیم):</span>
+        <div class="chip-group" id="live-tac-formations"></div>
+      </div>
+      <div class="tac-group">
+        <span class="sub-label">پریست سریع:</span>
+        <div class="chip-group">
+          <button class="chip" onclick="applyLivePreset('balanced')">متعادل</button>
+          <button class="chip" onclick="applyLivePreset('catenaccio')">کاتیناچو</button>
+          <button class="chip" onclick="applyLivePreset('possession')">مالکیت‌محور</button>
+          <button class="chip" onclick="applyLivePreset('gegenpress')">پرس شدید</button>
+          <button class="chip" onclick="applyLivePreset('counter')">ضدحمله</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="tac-group">
+          <div class="tac-row"><span class="sub-label">ذهنیت</span><div class="chip-group" data-ltac="mentality"></div></div>
+          <div class="tac-row"><span class="sub-label">شدت پرس</span><div class="chip-group" data-ltac="pressing"></div></div>
+          <div class="tac-row"><span class="sub-label">خط دفاع</span><div class="chip-group" data-ltac="defLine"></div></div>
+          <div class="tac-row"><span class="sub-label">تکل‌زنی</span><div class="chip-group" data-ltac="tackling"></div></div>
+          <div class="tac-row"><span class="sub-label">مارکینگ</span><div class="chip-group" data-ltac="marking"></div></div>
+        </div>
+        <div class="tac-group">
+          <div class="tac-row"><span class="sub-label">ریتم بازی</span><div class="chip-group" data-ltac="tempo"></div></div>
+          <div class="tac-row"><span class="sub-label">عرض بازی</span><div class="chip-group" data-ltac="width"></div></div>
+          <div class="tac-row"><span class="sub-label">محور حمله</span><div class="chip-group" data-ltac="focus"></div></div>
+          <div class="tac-row"><span class="sub-label">نوع پاس</span><div class="chip-group" data-ltac="passing"></div></div>
+          <div class="tac-row"><span class="sub-label">فول‌بک‌ها</span><div class="chip-group" data-ltac="fullbacks"></div></div>
+        </div>
+      </div>
+      <div class="tac-group">
+        <span class="sub-label">دستورات ویژه:</span>
+        <div class="chip-group">
+          <button class="chip" id="ltog-offside" onclick="toggleLiveTacBool('offsideTrap')">تله آفساید</button>
+          <button class="chip" id="ltog-counterpress" onclick="toggleLiveTacBool('counterPress')">پرس پس از لو دادن</button>
+          <button class="chip" id="ltog-timewaste" onclick="toggleLiveTacBool('timeWaste')">اتلاف وقت</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn btn-green" style="flex:1" onclick="applyLiveTactics()">✓ اعمال تغییرات و ادامه بازی</button>
+        <button class="btn btn-outline" onclick="closeLiveTacticsModal()">انصراف</button>
       </div>
     </div>
   </div>
@@ -1140,10 +1218,40 @@
       });
     }
 
+    function calcLineAvg(xi, pos, fallback) {
+      const list = xi.filter(p => p.p === pos);
+      if (!list.length) return fallback;
+      return Math.round(list.reduce((s, p) => s + p.r, 0) / list.length);
+    }
+
     function renderSquad() {
       document.getElementById('squad-team-name').textContent = TEAMS[state.myTeamId].name;
-      const avg = Math.round(state.squad.xi.reduce((s,p)=>s+p.r,0) / 11);
+      const xi = state.squad.xi;
+      const avg = Math.round(xi.reduce((s, p) => s + p.r, 0) / 11);
+      const att = calcLineAvg(xi, 'FW', avg);
+      const mid = calcLineAvg(xi, 'MF', avg);
+      const def = calcLineAvg(xi, 'DF', avg);
+      const gk  = calcLineAvg(xi, 'GK', xi[0]?.r || avg);
       document.getElementById('avg-ovr-lbl').textContent = avg;
+
+      const ovrBox = document.getElementById('team-ovr-breakdown');
+      if (ovrBox) {
+        const items = [
+          { lbl: '⭐ اورال کلی', val: avg, col: '#ffe38a', main: true },
+          { lbl: '⚔️ حمله', val: att, col: '#cd212a' },
+          { lbl: '🎯 هافبک', val: mid, col: '#c9a227' },
+          { lbl: '🛡️ دفاع', val: def, col: '#0b2545' },
+          { lbl: '🧤 دروازه‌بان', val: gk, col: '#008c45' }
+        ];
+        ovrBox.innerHTML = items.map(it => {
+          const pct = Math.max(10, Math.min(100, Math.round((it.val - 65) / 30 * 100)));
+          return `<div class="ovr-stat-card ${it.main ? 'main-ovr' : ''}">
+            <span class="lbl">${it.lbl}</span>
+            <div class="val">${it.val}</div>
+            <div class="ovr-mini-bar"><div class="ovr-mini-fill" style="width:${pct}%;background:${it.col}"></div></div>
+          </div>`;
+        }).join('');
+      }
 
       const drawList = (elId, arr, listType) => {
         const el = document.getElementById(elId);
@@ -1361,6 +1469,12 @@
         rng,
         min: 0,
         addedTime: 2 + Math.floor(rng() * 4),
+        allowExtraTime: cfg.mode === 'cup',
+        inExtraTime: false,
+        etAddedTime: 1 + Math.floor(rng() * 3),
+        inPenalties: false,
+        penalties: null,
+        maxSubs: 5,
         paused: false,
         finished: false,
         speed: 1,
@@ -1372,6 +1486,7 @@
           accent: TEAMS[cfg.homeTeamId].accent,
           formation: cfg.homeFormation,
           squad: JSON.parse(JSON.stringify(cfg.homeSquad)),
+          subbedOut: [],
           tactics: JSON.parse(JSON.stringify(cfg.homeTactics)),
           goals: 0, shots: 0, onTarget: 0, possTicks: 0, corners: 0, yc: 0, subsUsed: 0,
           aiDiff: null
@@ -1383,6 +1498,7 @@
           accent: TEAMS[cfg.awayTeamId].accent,
           formation: cfg.awayFormation,
           squad: JSON.parse(JSON.stringify(cfg.awaySquad)),
+          subbedOut: [],
           tactics: JSON.parse(JSON.stringify(cfg.awayTactics)),
           goals: 0, shots: 0, onTarget: 0, possTicks: 0, corners: 0, yc: 0, subsUsed: 0,
           aiDiff: cfg.awayAiDiff || null
@@ -1398,6 +1514,8 @@
       document.getElementById('live-match-view').classList.remove('hidden');
       document.getElementById('post-match-actions').classList.add('hidden');
       document.getElementById('timeline-pins').innerHTML = '';
+      document.getElementById('sb-pen-score').classList.add('hidden');
+      document.getElementById('sb-pen-score').textContent = '';
       document.getElementById('pitch-trajectories').innerHTML = '';
       document.getElementById('events-feed').innerHTML = '';
 
@@ -1411,6 +1529,9 @@
       document.getElementById('sb-home-form').textContent = match.home.formation;
       document.getElementById('sb-away-form').textContent = match.away.formation;
       document.getElementById('subs-left').textContent = '5';
+      document.getElementById('btn-pause-match').textContent = '⏸ توقف';
+      document.querySelectorAll('[data-spd]').forEach(c => c.classList.toggle('selected', Number(c.dataset.spd) === 1));
+      match.injuryTriggered = false;
       updateLiveMentalityUI();
 
       addEvent(0, 'whistle', 'تأیید داور و سوت شروع مسابقه! توپ به گردش درآمد.', 'key');
@@ -1466,17 +1587,21 @@
           document.getElementById('sb-away-form').textContent = '3-4-3';
           addEvent(65, 'tactic', `${match.away.name} برای جبران نتیجه سیستم را به 3-4-3 هجومی تغییر داد!`, 'tactic');
         }
-        // AI auto-sub
-        if (match.away.subsUsed < 3 && match.away.squad.bench.length > 2) {
+        // AI auto-sub (prevent re-entry)
+        if (match.away.subsUsed < 3 && match.away.squad.bench.length > 1) {
           const outI = 5 + Math.floor(r() * 5);
-          const inI = 3 + Math.floor(r() * 4);
-          const outP = match.away.squad.xi[outI];
-          const inP = match.away.squad.bench[inI];
-          if (outP && inP) {
-            match.away.squad.xi[outI] = inP;
-            match.away.squad.bench[inI] = outP;
-            match.away.subsUsed++;
-            addEvent(match.min, 'tactic', `تعویض (${match.away.name}): ${inP.n} به جای ${outP.n}`, 'tactic');
+          const availBench = match.away.squad.bench.map((p, idx) => ({ p, idx })).filter(x => x.p.p !== 'GK');
+          if (availBench.length > 0) {
+            const pick = availBench[Math.floor(r() * availBench.length)];
+            const outP = match.away.squad.xi[outI];
+            const inP = match.away.squad.bench.splice(pick.idx, 1)[0];
+            if (outP && inP) {
+              inP.stamina = 100;
+              match.away.subbedOut.push(outP);
+              match.away.squad.xi[outI] = inP;
+              match.away.subsUsed++;
+              addEvent(match.min, 'tactic', `تعویض (${match.away.name}): ${inP.n} به جای ${outP.n}`, 'tactic');
+            }
           }
         }
       }
@@ -1510,18 +1635,41 @@
         addEvent(match.min, 'injury', `🚑 مصدومیت ${pl.n} (${match.home.name})! ۱۰ ثانیه فرصت برای تعویض اجباری.`, 'key');
         addTimelinePin(match.min, '🚑');
         playTone('warn');
-        if (match.home.subsUsed < 5) triggerInjurySubModal(idx);
+        if (match.home.subsUsed < (match.maxSubs || 5) && match.home.squad.bench.length > 0) triggerInjurySubModal(idx);
       }
 
-      if (match.min === 90) {
-        addEvent(90, 'tactic', `⏱ ${match.addedTime} دقیقه وقت اضافه توسط داور چهارم اعلام شد.`, 'tactic');
+      if (match.min === 90 && !match.inExtraTime) {
+        addEvent(90, 'tactic', `⏱ ${match.addedTime} دقیقه وقت تلف‌شده توسط داور چهارم اعلام شد.`, 'tactic');
+      }
+      if (match.inExtraTime && match.min === 105) {
+        addEvent(105, 'tactic', `پایان نیمه اول وقت اضافه: ${match.home.name} ${match.home.goals} – ${match.away.goals} ${match.away.name}`, 'key');
+        playTone('whistle');
+      }
+      if (match.inExtraTime && match.min === 120) {
+        addEvent(120, 'tactic', `⏱ ${match.etAddedTime} دقیقه وقت تلف‌شده در وقت اضافه اعلام شد.`, 'tactic');
       }
 
       updateScoreboardUI();
       renderLivePitch();
 
-      if (match.min >= 90 + match.addedTime) {
-        finishMatch();
+      if (!match.inExtraTime && match.min >= 90 + match.addedTime) {
+        if (match.allowExtraTime && match.home.goals === match.away.goals) {
+          match.inExtraTime = true;
+          match.min = 90;
+          match.maxSubs = 6;
+          document.getElementById('subs-left').textContent = String(Math.max(0, match.maxSubs - match.home.subsUsed));
+          addEvent(90, 'var', `⏱ تساوی در ۹۰ دقیقه! بازی به وقت اضافه (۲ نیمه ۱۵ دقیقه‌ای) کشیده شد (+۱ تعویض اضافی).`, 'key');
+          playTone('whistle');
+          updateScoreboardUI();
+        } else {
+          finishMatch();
+        }
+      } else if (match.inExtraTime && match.min >= 120 + match.etAddedTime) {
+        if (match.home.goals === match.away.goals) {
+          startPenaltyShootout();
+        } else {
+          finishMatch();
+        }
       }
     }
 
@@ -1659,7 +1807,7 @@
     }
 
     function addTimelinePin(min, icon) {
-      const pct = Math.min(98, Math.max(2, (min / 93) * 100));
+      const pct = Math.min(98, Math.max(2, (min / (match?.inExtraTime ? 123 : 93)) * 100));
       const pin = document.createElement('span');
       pin.className = 'timeline-pin';
       pin.style.right = pct + '%';
@@ -1685,10 +1833,10 @@
     function updateScoreboardUI() {
       document.getElementById('sb-home-goals').textContent = match.home.goals;
       document.getElementById('sb-away-goals').textContent = match.away.goals;
-      document.getElementById('sb-minute').textContent = match.finished ? 'پایان بازی' : `${match.min}'`;
+      document.getElementById('sb-minute').textContent = match.finished ? (match.penalties ? 'پایان (ضربات پنالتی)' : (match.inExtraTime ? 'پایان (وقت اضافه)' : 'پایان بازی')) : (match.inPenalties ? '🎯 ضربات پنالتی' : (match.inExtraTime ? `وقت اضافه ${match.min}'` : `${match.min}'`));
       document.getElementById('mom-home').style.width = match.momentum + '%';
       document.getElementById('mom-away').style.width = (100 - match.momentum) + '%';
-      document.getElementById('timeline-fill').style.width = Math.min(100, (match.min / 93) * 100) + '%';
+      document.getElementById('timeline-fill').style.width = Math.min(100, (match.min / (match.inExtraTime ? 123 : 93)) * 100) + '%';
 
       const totPoss = Math.max(1, match.home.possTicks + match.away.possTicks);
       const hPoss = Math.round(match.home.possTicks * 100 / totPoss);
@@ -1722,11 +1870,103 @@
       startMatchLoop();
     };
 
+    let penTimer = null;
+
+    function startPenaltyShootout(instant = false) {
+      if (!match || match.inPenalties || match.finished) return;
+      clearInterval(matchTimer);
+      clearInterval(penTimer);
+      match.inPenalties = true;
+      match.penalties = { home: 0, away: 0, homeKicks: 0, awayKicks: 0, turn: 'home', homeMarks: [], awayMarks: [], winner: null };
+      addEvent(120, 'var', `🎯 تساوی پس از ۱۲۰ دقیقه! سرنوشت مسابقه در ضربات پنالتی مشخص می‌شود!`, 'key');
+      playTone('whistle');
+      updatePenaltyScoreUI();
+      updateScoreboardUI();
+      if (instant) {
+        while (!match.finished && match.inPenalties) stepPenaltyKick();
+      } else {
+        penTimer = setInterval(() => {
+          if (!match || match.paused || match.finished) return;
+          stepPenaltyKick();
+        }, Math.max(250, Math.round(1100 / match.speed)));
+      }
+    }
+
+    function stepPenaltyKick() {
+      const p = match.penalties;
+      const r = match.rng;
+      const sideKey = p.turn;
+      const att = match[sideKey];
+      const def = match[sideKey === 'home' ? 'away' : 'home'];
+      const kickNum = sideKey === 'home' ? p.homeKicks : p.awayKicks;
+      const takerIdx = 10 - (kickNum % 10);
+      const taker = att.squad.xi[takerIdx] || att.squad.xi[9];
+      const gk = def.squad.xi[0];
+
+      match.activePlayer = { side: sideKey, idx: takerIdx };
+      match.ball.x = sideKey === 'home' ? 520 : 80;
+      match.ball.y = 175;
+      renderLivePitch();
+
+      const scoreProb = Math.max(0.62, Math.min(0.88, 0.76 + (taker.r - (gk?.r || 84)) * 0.008));
+      const scored = r() < scoreProb;
+      if (sideKey === 'home') {
+        p.homeKicks++;
+        if (scored) p.home++;
+        p.homeMarks.push(scored ? '✅' : '❌');
+        p.turn = 'away';
+      } else {
+        p.awayKicks++;
+        if (scored) p.away++;
+        p.awayMarks.push(scored ? '✅' : '❌');
+        p.turn = 'home';
+      }
+
+      if (scored) {
+        addEvent(120, 'goal', `⚽ پنالتی (${att.name}): ${taker.n} توپ را به تور دروازه چسباند! (${p.home} - ${p.away})`, 'key');
+        playTone('goal');
+      } else {
+        addEvent(120, 'card', `🧤 پنالتی (${att.name}): ضربه ${taker.n} از دست رفت! (${gk?.n || 'دروازه‌بان'} ناجی شد) (${p.home} - ${p.away})`, 'key');
+        playTone('warn');
+      }
+      updatePenaltyScoreUI();
+
+      const remHome = Math.max(0, 5 - p.homeKicks);
+      const remAway = Math.max(0, 5 - p.awayKicks);
+      if (p.homeKicks <= 5 && p.awayKicks <= 5) {
+        if (p.home > p.away + remAway) p.winner = 'home';
+        else if (p.away > p.home + remHome) p.winner = 'away';
+      }
+      if (!p.winner && p.homeKicks >= 5 && p.awayKicks >= 5 && p.homeKicks === p.awayKicks) {
+        if (p.home > p.away) p.winner = 'home';
+        else if (p.away > p.home) p.winner = 'away';
+      }
+
+      if (p.winner) {
+        clearInterval(penTimer);
+        finishMatch();
+      }
+    }
+
+    function updatePenaltyScoreUI() {
+      const el = document.getElementById('sb-pen-score');
+      if (!match?.penalties) { el.classList.add('hidden'); return; }
+      const p = match.penalties;
+      el.classList.remove('hidden');
+      el.textContent = `پنالتی: ${p.home} - ${p.away}  |  ${p.homeMarks.join('')} 🆚 ${p.awayMarks.join('')}`;
+    }
+
     window.finishMatchInstant = () => {
       if (!match || match.finished) return;
       match.paused = false;
       clearInterval(matchTimer);
-      while (!match.finished) stepMinute();
+      clearInterval(penTimer);
+      let guard = 0;
+      while (!match.finished && guard < 200) {
+        guard++;
+        if (match.inPenalties) stepPenaltyKick();
+        else stepMinute();
+      }
     };
 
     window.setLiveMentality = (m) => {
@@ -1745,7 +1985,8 @@
     // Live Substitutions + 10-Second Injury Rule
     function triggerInjurySubModal(injuredIdx) {
       match.paused = true;
-      subSelection = { outIdx: injuredIdx, inIdx: 0, forcedInjuryIdx: injuredIdx };
+      const defaultInIdx = injuredIdx === 0 ? 0 : Math.max(0, match.home.squad.bench.findIndex(p => p.p !== 'GK'));
+      subSelection = { outIdx: injuredIdx, inIdx: defaultInIdx, forcedInjuryIdx: injuredIdx };
       openSubModal(true);
       let left = 10;
       const badge = document.getElementById('injury-timer-badge');
@@ -1764,8 +2005,10 @@
     }
 
     window.openSubModal = (isInjury) => {
-      if (!match || match.finished) return;
-      if (match.home.subsUsed >= 5) { showToast('سقف ۵ تعویض پر شده است'); return; }
+      if (!match || match.finished || match.inPenalties) return;
+      const limit = match.maxSubs || 5;
+      if (match.home.subsUsed >= limit) { showToast(`سقف ${limit} تعویض پر شده است`); return; }
+      if (!match.home.squad.bench.length) { showToast('بازیکن ذخیره آماده‌ای روی نیمکت باقی نمانده است'); return; }
       match.paused = true;
       if (!isInjury) {
         subSelection = { outIdx: null, inIdx: null, forcedInjuryIdx: null };
@@ -1786,11 +2029,17 @@
           <span>${p.injured ? '🚑 ' : ''}<b>${p.n}</b> <small class="muted">(${Math.round(p.stamina)}%)</small></span>
           <span class="pos-tag">${p.p}</span>
         </div>`).join('');
-      inEl.innerHTML = match.home.squad.bench.map((p, i) => `
+      const availHtml = match.home.squad.bench.map((p, i) => `
         <div class="player-row ${subSelection.inIdx === i ? 'swap-active' : ''}" onclick="pickSubIn(${i})">
           <span><b>${p.n}</b> <small class="muted">(${p.r})</small></span>
           <span class="pos-tag">${p.p}</span>
         </div>`).join('');
+      const outBenchHtml = (match.home.subbedOut || []).map(p => `
+        <div class="player-row" style="opacity:0.42;pointer-events:none;cursor:not-allowed;background:#f3efe4">
+          <span>🚫 <b>${p.n}</b> <small class="muted">(خارج‌شده)</small></span>
+          <span class="pos-tag">${p.p}</span>
+        </div>`).join('');
+      inEl.innerHTML = availHtml + outBenchHtml;
     }
     window.pickSubOut = (i) => { subSelection.outIdx = i; renderSubLists(); };
     window.pickSubIn = (i) => { subSelection.inIdx = i; renderSubLists(); };
@@ -1800,15 +2049,101 @@
       if (subSelection.outIdx === null || subSelection.inIdx === null) { showToast('بازیکن خروجی و ورودی را انتخاب کن'); return; }
       const outP = match.home.squad.xi[subSelection.outIdx];
       const inP = match.home.squad.bench[subSelection.inIdx];
+      if (!outP || !inP) { showToast('انتخاب تعویض نامعتبر است'); return; }
       inP.stamina = 100; inP.injured = false;
+      match.home.squad.bench.splice(subSelection.inIdx, 1);
+      match.home.subbedOut.push(outP);
       match.home.squad.xi[subSelection.outIdx] = inP;
-      match.home.squad.bench[subSelection.inIdx] = outP;
       match.home.subsUsed++;
-      document.getElementById('subs-left').textContent = String(5 - match.home.subsUsed);
+      document.getElementById('subs-left').textContent = String(Math.max(0, (match.maxSubs || 5) - match.home.subsUsed));
       addEvent(match.min, 'tactic', `🔄 تعویض (${match.home.name}): ${inP.n} با انرژی ۱۰۰٪ به جای ${outP.n} وارد زمین شد.`, 'key');
       addTimelinePin(match.min, '🔄');
       closeSubModal();
       renderLivePitch();
+    };
+
+    // Live Tactics & Formation Editor Modal
+    let liveTacDraft = null;
+    window.openLiveTacticsModal = () => {
+      if (!match || match.finished || match.inPenalties) return;
+      match.paused = true;
+      liveTacDraft = {
+        formation: match.home.formation,
+        tactics: JSON.parse(JSON.stringify(match.home.tactics))
+      };
+      renderLiveTacticsModal();
+      document.getElementById('live-tactics-modal').classList.add('open');
+    };
+
+    function renderLiveTacticsModal() {
+      if (!liveTacDraft) return;
+      const fg = document.getElementById('live-tac-formations');
+      fg.innerHTML = '';
+      FORMATIONS.forEach(f => {
+        const b = document.createElement('button');
+        b.className = 'chip' + (liveTacDraft.formation === f ? ' selected' : '');
+        b.textContent = f;
+        b.onclick = () => { liveTacDraft.formation = f; renderLiveTacticsModal(); };
+        fg.appendChild(b);
+      });
+      document.querySelectorAll('[data-ltac]').forEach(container => {
+        const key = container.dataset.ltac;
+        container.innerHTML = '';
+        TAC_OPTIONS[key].forEach(opt => {
+          const b = document.createElement('button');
+          b.className = 'chip' + (liveTacDraft.tactics[key] === opt.v ? ' selected' : '');
+          b.textContent = opt.l;
+          b.onclick = () => { liveTacDraft.tactics[key] = opt.v; renderLiveTacticsModal(); };
+          container.appendChild(b);
+        });
+      });
+      const setLTog = (id, label, val) => {
+        const el = document.getElementById(id);
+        el.textContent = `${label}: ${val ? 'روشن' : 'خاموش'}`;
+        el.classList.toggle('selected', val);
+      };
+      setLTog('ltog-offside', 'تله آفساید', liveTacDraft.tactics.offsideTrap);
+      setLTog('ltog-counterpress', 'پرس پس از لو دادن', liveTacDraft.tactics.counterPress);
+      setLTog('ltog-timewaste', 'اتلاف وقت', liveTacDraft.tactics.timeWaste);
+    }
+
+    window.toggleLiveTacBool = (k) => {
+      if (!liveTacDraft) return;
+      liveTacDraft.tactics[k] = !liveTacDraft.tactics[k];
+      renderLiveTacticsModal();
+    };
+
+    window.applyLivePreset = (p) => {
+      if (!liveTacDraft) return;
+      const presets = {
+        balanced:   { mentality:'balanced', pressing:'medium', defLine:'medium', tackling:'normal', marking:'zonal', tempo:'normal', width:'normal', focus:'mixed', passing:'mixed', fullbacks:'balanced', offsideTrap:false, counterPress:true, timeWaste:true },
+        catenaccio: { mentality:'defensive', pressing:'low', defLine:'deep', tackling:'hard', marking:'man', tempo:'slow', width:'narrow', focus:'middle', passing:'long', fullbacks:'stay', offsideTrap:false, counterPress:false, timeWaste:true },
+        possession: { mentality:'balanced', pressing:'medium', defLine:'high', tackling:'soft', marking:'zonal', tempo:'normal', width:'wide', focus:'mixed', passing:'short', fullbacks:'overlap', offsideTrap:true, counterPress:true, timeWaste:true },
+        gegenpress: { mentality:'attacking', pressing:'high', defLine:'high', tackling:'hard', marking:'zonal', tempo:'fast', width:'wide', focus:'wings', passing:'short', fullbacks:'overlap', offsideTrap:true, counterPress:true, timeWaste:false },
+        counter:    { mentality:'defensive', pressing:'medium', defLine:'deep', tackling:'normal', marking:'zonal', tempo:'fast', width:'wide', focus:'wings', passing:'long', fullbacks:'stay', offsideTrap:false, counterPress:false, timeWaste:true }
+      };
+      Object.assign(liveTacDraft.tactics, presets[p]);
+      renderLiveTacticsModal();
+    };
+
+    window.applyLiveTactics = () => {
+      if (!match || !liveTacDraft) return;
+      const formChanged = match.home.formation !== liveTacDraft.formation;
+      match.home.formation = liveTacDraft.formation;
+      match.home.tactics = JSON.parse(JSON.stringify(liveTacDraft.tactics));
+      document.getElementById('sb-home-form').textContent = match.home.formation;
+      updateLiveMentalityUI();
+      const mLbl = match.home.tactics.mentality === 'attacking' ? 'هجومی' : match.home.tactics.mentality === 'defensive' ? 'دفاعی' : 'متعادل';
+      addEvent(match.min, 'tactic', `🧠 تغییر تاکتیک زنده (${match.home.name}): ${formChanged ? `سیستم جدید ${match.home.formation} • ` : ''}ذهنیت ${mLbl}`, 'tactic');
+      closeLiveTacticsModal();
+      renderLivePitch();
+      showToast('سیستم و تاکتیک جدید اعمال شد ✓');
+    };
+
+    window.closeLiveTacticsModal = () => {
+      document.getElementById('live-tactics-modal').classList.remove('open');
+      liveTacDraft = null;
+      if (match && !match.finished) { match.paused = false; document.getElementById('btn-pause-match').textContent = '⏸ توقف'; }
     };
 
     window.closeSubModal = () => {
@@ -1819,20 +2154,26 @@
 
     function finishMatch() {
       match.finished = true;
+      match.inPenalties = false;
       clearInterval(matchTimer);
       clearInterval(injuryCountdown);
-      addEvent(match.min, 'goal', `🏁 سوت پایان: ${match.home.name} ${match.home.goals} – ${match.away.goals} ${match.away.name}`, 'key');
+      clearInterval(penTimer);
+      const penTxt = match.penalties ? ` (پنالتی: ${match.penalties.home} – ${match.penalties.away})` : '';
+      addEvent(match.min, 'goal', `🏁 سوت پایان: ${match.home.name} ${match.home.goals} – ${match.away.goals} ${match.away.name}${penTxt}`, 'key');
       playTone('whistle');
       updateScoreboardUI();
       document.getElementById('post-match-actions').classList.remove('hidden');
 
       // Record History
-      const res = match.home.goals > match.away.goals ? 'W' : match.home.goals < match.away.goals ? 'L' : 'D';
+      let res = match.home.goals > match.away.goals ? 'W' : match.home.goals < match.away.goals ? 'L' : 'D';
+      if (match.penalties?.winner) res = match.penalties.winner === 'home' ? 'W' : 'L';
       profile.history.unshift({
         date: new Date().toLocaleDateString('fa-IR'),
         mode: match.mode,
         home: match.home.name, away: match.away.name,
-        hg: match.home.goals, ag: match.away.goals, res
+        hg: match.home.goals, ag: match.away.goals,
+        pen: match.penalties ? `${match.penalties.home}-${match.penalties.away}` : null,
+        res
       });
       if (profile.history.length > 50) profile.history.pop();
 
@@ -1848,7 +2189,7 @@
 
       // Cup progression
       if (match.mode === 'cup' && cupState) {
-        handleCupMatchFinished(res === 'W' || (res === 'D' && Math.random() < 0.5));
+        handleCupMatchFinished(res === 'W');
       }
 
       saveLocalProfile();
@@ -1856,7 +2197,7 @@
     }
 
     window.exitMatchView = () => {
-      clearInterval(matchTimer); clearInterval(injuryCountdown);
+      clearInterval(matchTimer); clearInterval(injuryCountdown); clearInterval(penTimer);
       document.getElementById('live-match-view').classList.add('hidden');
       switchTab(state.activeTab);
     };
@@ -1932,12 +2273,24 @@
       document.getElementById('pvp-online-panel').classList.toggle('hidden', sub !== 'online');
     };
 
+    function encodeB64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin);
+    }
+    function decodeB64Utf8(b64) {
+      const bin = atob(b64);
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+
     window.generateChallengeCode = () => {
       const payload = {
         v: 1, n: profile.displayName, e: profile.elo,
         t: state.myTeamId, f: state.formation, tac: state.tactics
       };
-      const code = 'CT-' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      const code = 'CT-' + encodeB64Utf8(JSON.stringify(payload));
       document.getElementById('my-challenge-out').value = code;
       copyText('my-challenge-out');
       showToast('کد چالش ساخته و کپی شد! برای دوستت بفرست ✓');
@@ -1947,7 +2300,7 @@
       const raw = document.getElementById('opp-challenge-in').value.trim();
       if (!raw.startsWith('CT-')) { showToast('کد چالش نامعتبر است'); return; }
       try {
-        const opp = JSON.parse(decodeURIComponent(escape(atob(raw.slice(3)))));
+        const opp = JSON.parse(decodeB64Utf8(raw.slice(3)));
         if (!TEAMS[opp.t]) throw new Error('Invalid team');
         const seed = (opp.t.charCodeAt(0) * 997 + state.myTeamId.charCodeAt(0) * 313 + Date.now() % 10000);
         launchMatch({
@@ -1984,6 +2337,9 @@
         const ref = fbMods.doc(db, 'lobbies', code);
         const snap = await fbMods.getDoc(ref);
         if (!snap.exists()) { showToast('لابی با این کد پیدا نشد'); return; }
+        const data = snap.data();
+        if (data.host?.uid === profile.uid) { isLobbyHost = true; subscribeLobby(code); return; }
+        if (data.guest && data.guest.uid !== profile.uid) { showToast('این لابی تکمیل شده است'); return; }
         await fbMods.updateDoc(ref, {
           guest: { uid: profile.uid, name: profile.displayName, elo: profile.elo, ready: false, team: state.myTeamId, form: state.formation, tac: state.tactics }
         });
@@ -2008,7 +2364,7 @@
         document.getElementById('btn-add-opp-friend').classList.toggle('hidden', !d.guest);
 
         const chatEl = document.getElementById('lobby-chat-box');
-        chatEl.innerHTML = (d.chat || []).map(c => `<div class="chat-msg ${c.uid===profile.uid?'me':''}"><b>${c.n}:</b> ${c.m}</div>`).join('');
+        chatEl.innerHTML = (d.chat || []).map(c => `<div class="chat-msg ${c.uid===profile.uid?'me':''}"><b>${escapeHtml(c.n)}:</b> ${escapeHtml(c.m)}</div>`).join('');
         chatEl.scrollTop = chatEl.scrollHeight;
 
         if (d.host?.ready && d.guest?.ready && d.status === 'waiting') {
@@ -2029,10 +2385,12 @@
       if (!currentLobbyCode || !lastLobbyData) return;
       const role = isLobbyHost ? 'host' : 'guest';
       const curReady = !lastLobbyData[role]?.ready;
-      await fbMods.updateDoc(fbMods.doc(db, 'lobbies', currentLobbyCode), {
-        [role]: { uid: profile.uid, name: profile.displayName, elo: profile.elo, ready: curReady, team: state.myTeamId, form: state.formation, tac: state.tactics }
-      });
-      document.getElementById('btn-ready-toggle').textContent = curReady ? '✕ لغو آمادگی' : '✓ آماده‌ام (ارسال مخفی تاکتیک)';
+      try {
+        await fbMods.updateDoc(fbMods.doc(db, 'lobbies', currentLobbyCode), {
+          [role]: { uid: profile.uid, name: profile.displayName, elo: profile.elo, ready: curReady, team: state.myTeamId, form: state.formation, tac: state.tactics }
+        });
+        document.getElementById('btn-ready-toggle').textContent = curReady ? '✕ لغو آمادگی' : '✓ آماده‌ام (ارسال مخفی تاکتیک)';
+      } catch (e) { showToast('خطا در ارسال وضعیت آمادگی (اینترنت را چک کن)'); }
     };
 
     window.sendLobbyChat = async () => {
@@ -2045,8 +2403,9 @@
     };
 
     window.leaveOnlineLobby = () => {
-      if (lobbyUnsub) lobbyUnsub();
-      currentLobbyCode = null;
+      if (lobbyUnsub) { lobbyUnsub(); lobbyUnsub = null; }
+      currentLobbyCode = null; lastLobbyData = null;
+      document.getElementById('btn-ready-toggle').textContent = '✓ آماده‌ام (ارسال مخفی تاکتیک)';
       document.getElementById('active-lobby-box').classList.add('hidden');
     };
 
@@ -2064,48 +2423,100 @@
     // 9. 4-PLAYER KNOCKOUT CUP
     // =========================================================================
     let cupState = null;
+    let cupUnsub = null;
+
+    function subscribeOnlineCup(code) {
+      if (cupUnsub) { cupUnsub(); cupUnsub = null; }
+      if (!isOnlineReady) return;
+      cupUnsub = fbMods.onSnapshot(fbMods.doc(db, 'cups', code), (snap) => {
+        if (!snap.exists()) {
+          cupState = null;
+          renderCup();
+          return;
+        }
+        const d = snap.data();
+        if (d.status === 'closed') {
+          if (cupUnsub) { cupUnsub(); cupUnsub = null; }
+          cupState = null;
+          renderCup();
+          showToast('🔒 این جام توسط سازنده بسته شد');
+          return;
+        }
+        cupState = d;
+        renderCup();
+      });
+    }
 
     window.createCup = async (isOnline) => {
+      if (isOnline && !isOnlineReady) {
+        showToast('اتصال Firebase برقرار نیست — ابتدا فیلترشکن را روشن کن یا جام تک‌نفره بساز');
+        return;
+      }
       const allIds = Object.keys(TEAMS).filter(id => id !== state.myTeamId).sort(() => Math.random() - 0.5);
       const code = 'CUP' + Math.floor(100 + Math.random() * 899);
-      cupState = {
-        code, isOnline, round: 'semi',
+      const newCup = {
+        code, isOnline, hostUid: profile.uid, status: 'open', round: 'semi',
         players: isOnline
-          ? [{ name: profile.displayName, team: state.myTeamId, isMe: true }]
+          ? [{ uid: profile.uid, name: profile.displayName, team: state.myTeamId, isMe: true }]
           : [
-              { name: profile.displayName, team: state.myTeamId, isMe: true },
+              { uid: profile.uid, name: profile.displayName, team: state.myTeamId, isMe: true },
               { name: 'ربات ۱', team: allIds[0], isMe: false },
               { name: 'ربات ۲', team: allIds[1], isMe: false },
               { name: 'ربات ۳', team: allIds[2], isMe: false }
             ],
         finalists: [], champion: null
       };
-      if (isOnline && isOnlineReady) {
-        await fbMods.setDoc(fbMods.doc(db, 'cups', code), cupState).catch(()=>{});
+      if (isOnline) {
+        try {
+          await fbMods.setDoc(fbMods.doc(db, 'cups', code), newCup);
+          cupState = newCup;
+          subscribeOnlineCup(code);
+          renderCup();
+          showToast(`جام آنلاین با کد ${code} روی سرور ساخته شد ✓`);
+        } catch (e) {
+          showToast('خطا در ذخیره جام روی سرور: ' + (e.code || 'بررسی قوانین Firestore و اینترنت'));
+        }
+        return;
       }
+      cupState = newCup;
       renderCup();
-      showToast(isOnline ? `جام آنلاین با کد ${code} ساخته شد` : 'جام حذفی ۴ نفره آماده است!');
+      showToast('جام حذفی ۴ نفره آماده است!');
     };
 
     window.joinOnlineCup = async () => {
       const code = document.getElementById('join-cup-code').value.trim().toUpperCase();
-      if (!isOnlineReady || !code) { showToast('کد معتبر وارد کن یا اتصال آنلاین را چک کن'); return; }
-      const snap = await fbMods.getDoc(fbMods.doc(db, 'cups', code)).catch(()=>null);
-      if (!snap || !snap.exists()) { showToast('جامی با این کد پیدا نشد'); return; }
-      cupState = snap.data();
-      if (cupState.players.length < 4) {
-        cupState.players.push({ name: profile.displayName, team: state.myTeamId, isMe: true });
-        await fbMods.updateDoc(fbMods.doc(db, 'cups', code), { players: cupState.players });
+      if (!isOnlineReady) { showToast('اتصال Firebase برقرار نیست — بالای صفحه باید «آنلاین» باشد'); return; }
+      if (!code) { showToast('کد جام را وارد کن'); return; }
+      try {
+        const ref = fbMods.doc(db, 'cups', code);
+        const snap = await fbMods.getDoc(ref);
+        if (!snap.exists()) { showToast('جامی با این کد پیدا نشد'); return; }
+        const data = snap.data();
+        if (data.status === 'closed') { showToast('این جام توسط سازنده بسته شده است'); return; }
+        const alreadyIn = (data.players || []).some(p => (p.uid && p.uid === profile.uid) || p.name === profile.displayName);
+        if (!alreadyIn) {
+          if ((data.players || []).length >= 4) { showToast('ظرفیت این جام (۴ نفر) تکمیل شده است'); return; }
+          data.players.push({ uid: profile.uid, name: profile.displayName, team: state.myTeamId, isMe: false });
+          await fbMods.updateDoc(ref, { players: data.players });
+        }
+        cupState = data;
+        subscribeOnlineCup(code);
+        renderCup();
+        showToast(`وارد جام ${code} شدی ✓`);
+      } catch (e) {
+        showToast('خطا در ورود به جام: ' + (e.code || 'بررسی اینترنت'));
       }
-      renderCup();
     };
 
-    window.fillCupWithAi = () => {
-      if (!cupState) return;
+    window.fillCupWithAi = async () => {
+      if (!cupState || cupState.status === 'closed') { showToast('این جام بسته شده است'); return; }
       const used = cupState.players.map(p => p.team);
       const avail = Object.keys(TEAMS).filter(id => !used.includes(id));
       while (cupState.players.length < 4 && avail.length) {
         cupState.players.push({ name: 'ربات ' + cupState.players.length, team: avail.pop(), isMe: false });
+      }
+      if (cupState.isOnline && isOnlineReady) {
+        await fbMods.updateDoc(fbMods.doc(db, 'cups', cupState.code), { players: cupState.players }).catch(()=>{});
       }
       renderCup();
     };
@@ -2122,35 +2533,37 @@
       if (!cupState) { area.classList.add('hidden'); return; }
       area.classList.remove('hidden');
       document.getElementById('cup-header-info').textContent = `جام حذفی ۴ نفره • کد: ${cupState.code} (${cupState.players.length}/4 نفر)`;
+      const isCupHost = !cupState.isOnline || cupState.hostUid === profile.uid;
       document.getElementById('btn-cup-invite-friend').classList.toggle('hidden', !cupState.isOnline);
-      document.getElementById('btn-cup-fill-ai').classList.toggle('hidden', cupState.players.length >= 4);
+      document.getElementById('btn-cup-fill-ai').classList.toggle('hidden', !isCupHost || cupState.players.length >= 4);
+      document.getElementById('btn-cup-close').textContent = isCupHost ? '🔒 بستن جام (برای همه)' : 'خروج از جام';
 
       const br = document.getElementById('cup-bracket');
       if (cupState.players.length < 4) {
-        br.innerHTML = `<div class="match-box"><b>اعضای فعلی جام:</b><br>${cupState.players.map(p=>`• ${p.name} (${TEAMS[p.team].name})`).join('<br>')}<br><small class="muted">کد ${cupState.code} را به دوستانت بده یا با دکمه بالا جای خالی را با ربات پر کن.</small></div>`;
+        br.innerHTML = `<div class="match-box"><b>اعضای فعلی جام:</b><br>${cupState.players.map(p=>`• ${escapeHtml(p.name)} (${escapeHtml(TEAMS[p.team]?.name || p.team)})`).join('<br>')}<br><small class="muted">کد ${cupState.code} را به دوستانت بده یا با دکمه بالا جای خالی را با ربات پر کن.</small></div>`;
         return;
       }
       const p = cupState.players;
       let html = `
         <div class="match-box">
           <b>نیمه‌نهایی ۱</b><br>
-          ${p[0].name} (${TEAMS[p[0].team].name}) 🆚 ${p[1].name} (${TEAMS[p[1].team].name})
+          ${escapeHtml(p[0].name)} (${escapeHtml(TEAMS[p[0].team]?.name || '')}) 🆚 ${escapeHtml(p[1].name)} (${escapeHtml(TEAMS[p[1].team]?.name || '')})
           ${cupState.round === 'semi' ? `<br><button class="btn btn-green btn-sm" style="margin-top:8px" onclick="playCupMatch()">⚽ بازی نیمه‌نهایی</button>` : ''}
         </div>
         <div class="match-box">
           <b>نیمه‌نهایی ۲</b><br>
-          ${p[2].name} (${TEAMS[p[2].team].name}) 🆚 ${p[3].name} (${TEAMS[p[3].team].name})
+          ${escapeHtml(p[2].name)} (${escapeHtml(TEAMS[p[2].team]?.name || '')}) 🆚 ${escapeHtml(p[3].name)} (${escapeHtml(TEAMS[p[3].team]?.name || '')})
         </div>`;
       if (cupState.round === 'final' && cupState.finalists.length === 2) {
         html += `<div class="match-box" style="grid-column:1/-1;border-color:var(--gold);background:var(--gold-soft)">
           <b>🏆 فینال جام حذفی</b><br>
-          ${cupState.finalists[0].name} (${TEAMS[cupState.finalists[0].team].name}) 🆚 ${cupState.finalists[1].name} (${TEAMS[cupState.finalists[1].team].name})
+          ${escapeHtml(cupState.finalists[0].name)} (${escapeHtml(TEAMS[cupState.finalists[0].team]?.name || '')}) 🆚 ${escapeHtml(cupState.finalists[1].name)} (${escapeHtml(TEAMS[cupState.finalists[1].team]?.name || '')})
           <br><button class="btn btn-gold btn-sm" style="margin-top:8px" onclick="playCupMatch()">🏆 شروع فینال</button>
         </div>`;
       }
       if (cupState.champion) {
         html += `<div class="match-box" style="grid-column:1/-1;background:#ecfdf3;border-color:#22c55e">
-          <b>🎉 قهرمان جام: ${cupState.champion.name} (${TEAMS[cupState.champion.team].name})!</b>
+          <b>🎉 قهرمان جام: ${escapeHtml(cupState.champion.name)} (${escapeHtml(TEAMS[cupState.champion.team]?.name || '')})!</b>
         </div>`;
       }
       br.innerHTML = html;
@@ -2190,7 +2603,15 @@
       renderCup();
     }
 
-    window.resetCup = () => { cupState = null; renderCup(); };
+    window.resetCup = async () => {
+      if (cupState?.isOnline && isOnlineReady && cupState.hostUid === profile.uid) {
+        await fbMods.updateDoc(fbMods.doc(db, 'cups', cupState.code), { status: 'closed' }).catch(()=>{});
+        showToast('جام برای همه شرکت‌کنندگان بسته شد 🔒');
+      }
+      if (cupUnsub) { cupUnsub(); cupUnsub = null; }
+      cupState = null;
+      renderCup();
+    };
 
     // =========================================================================
     // 10. FRIENDS, HISTORY, LEADERBOARD & AUTH
@@ -2211,7 +2632,7 @@
       const fl = document.getElementById('friends-list');
       fl.innerHTML = profile.friends.length
         ? profile.friends.map((f, i) => `<div class="player-row" style="cursor:default">
-            <span>👤 <b>${f.name}</b> <small class="muted">(ELO ${f.elo})</small></span>
+            <span>👤 <b>${escapeHtml(f.name)}</b> <small class="muted">(ELO ${Number(f.elo)||1000})</small></span>
             <button class="btn btn-outline btn-sm" onclick="removeFriend(${i})">حذف</button>
           </div>`).join('')
         : '<p class="muted">هنوز دوستی اضافه نکردی.</p>';
@@ -2219,7 +2640,7 @@
       const il = document.getElementById('invites-list');
       il.innerHTML = (profile.invites || []).length
         ? profile.invites.map((inv, i) => `<div class="player-row" style="cursor:default">
-            <span>${inv.from} — کد: <b>${inv.code}</b></span>
+            <span>${escapeHtml(inv.from)} — کد: <b>${escapeHtml(inv.code)}</b></span>
             <div style="display:flex;gap:4px">
               <button class="btn btn-green btn-sm" onclick="acceptInvite(${i})">قبول</button>
               <button class="btn btn-red btn-sm" onclick="rejectInvite(${i})">رد</button>
@@ -2271,7 +2692,7 @@
         } catch(e){}
       }
       tbody.innerHTML = rows.map((u, idx) => `
-        <tr><td><b>${idx + 1}</b></td><td><b>${u.displayName || 'مربی'}</b></td><td><b>${u.elo || 1000}</b></td><td>${u.pvpWins || 0}</td><td>${u.pvpLosses || 0}</td><td>🏆 ${u.cupsWon || 0}</td></tr>`).join('');
+        <tr><td><b>${idx + 1}</b></td><td><b>${escapeHtml(u.displayName || 'مربی')}</b></td><td><b>${u.elo || 1000}</b></td><td>${u.pvpWins || 0}</td><td>${u.pvpLosses || 0}</td><td>🏆 ${u.cupsWon || 0}</td></tr>`).join('');
     };
 
     // Auth Modal
@@ -2303,7 +2724,13 @@
           saveLocalProfile();
         } else {
           const cred = await fbMods.signInWithEmailAndPassword(auth, email, pass);
+          profile.uid = cred.user.uid;
+          profile.isGuest = false;
+          if (!profile.displayName || profile.displayName === 'مربی مهمان') {
+            profile.displayName = cred.user.displayName || email.split('@')[0];
+          }
           await syncProfileFromCloud(cred.user);
+          saveLocalProfile();
         }
         updateHeaderUI(); closeModal('auth-modal');
         showToast('ورود موفقیت‌آمیز بود ✓');
@@ -2311,14 +2738,23 @@
     };
 
     async function syncProfileFromCloud(u) {
+      if (!u) return;
+      profile.uid = u.uid;
+      if (!u.isAnonymous) {
+        profile.isGuest = false;
+        if (!profile.displayName || profile.displayName === 'مربی مهمان') {
+          profile.displayName = u.displayName || (u.email ? u.email.split('@')[0] : 'مربی');
+        }
+      }
       try {
         const snap = await fbMods.getDoc(fbMods.doc(db, 'users', u.uid));
         if (snap.exists()) {
           const d = snap.data();
-          profile = { ...profile, ...d, uid: u.uid, isGuest: false };
-          saveLocalProfile();
+          profile = { ...profile, ...d, uid: u.uid, isGuest: !!u.isAnonymous };
         }
+        saveLocalProfile();
       } catch(e){}
+      updateHeaderUI();
     }
 
     window.continueAsLocalGuest = () => {
@@ -2339,18 +2775,56 @@
       document.getElementById('hdr-name').textContent = profile.displayName;
       document.getElementById('hdr-elo').textContent = profile.elo;
       document.getElementById('btn-logout').classList.toggle('hidden', profile.isGuest);
+      document.getElementById('btn-auth-open').classList.toggle('hidden', !profile.isGuest);
       document.getElementById('cup-wins-count').textContent = profile.cupsWon || 0;
+      const invCount = (profile.invites || []).length;
+      const fBadge = document.getElementById('friends-badge');
+      fBadge.textContent = String(invCount);
+      fBadge.classList.toggle('hidden', invCount === 0);
     }
 
     // Utilities
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal('auth-modal');
+        if (document.getElementById('sub-modal').classList.contains('open') && subSelection.forcedInjuryIdx === null) {
+          closeSubModal();
+        }
+        if (document.getElementById('live-tactics-modal').classList.contains('open')) {
+          closeLiveTacticsModal();
+        }
+      }
+    });
+
     window.copyText = (elId) => {
       const el = document.getElementById(elId);
       if (el) copyRawText(el.value);
     };
     window.copyRawText = (txt) => {
       if (!txt) return;
-      navigator.clipboard?.writeText(txt).then(() => showToast('کپی شد ✓')).catch(() => showToast('متن را دستی کپی کن'));
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast('کپی شد ✓')).catch(() => fallbackCopy(txt));
+      } else {
+        fallbackCopy(txt);
+      }
     };
+    function fallbackCopy(txt) {
+      const ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast('کپی شد ✓'); }
+      catch(e) { showToast('متن را دستی کپی کن'); }
+      document.body.removeChild(ta);
+    }
     let toastTimer = null;
     function showToast(msg) {
       const t = document.getElementById('toast');
